@@ -1,0 +1,24 @@
+Researcher Thoughts - hint lines (press R)
+Change them to fit your rooms. One line per hint.
+
+[Level 1 - Main Research Laboratory]
+L1_start      = The doors are locked... X-Prime is watching me. I need to find another way.
+L1_platform   = My platform bullet can stop in the air. Maybe I can stand on it to reach that ledge.
+L1_robot      = That robot only sees in front of it. If I wait until it turns, I can pass behind it.
+L1_pulse      = The Pulse Gun turns them off for a few seconds. I have to move fast after I shoot.
+
+[Level 2 - Experimental Testing Facility]
+L2_turret     = The turret beeps before it fires. I can use that beep to time my run.
+L2_decoy      = If I throw the Decoy over there, the robots will go check the noise.
+L2_two_robots = Two robots... I can't stop both. Maybe one Pulse and one Decoy?
+L2_high_door  = That door is too high. Platform first, then jump.
+
+[Level 3 - AI Server Room]
+L3_dog        = A Robo-Dog. It can hear me if I get too close. I should not wake it up.
+L3_sleeping   = It is charging its battery. If I stay far away, maybe I can sneak past.
+L3_final      = The main terminal is on the other side. This is it. Just a little more.
+
+[AI hologram lines - optional]
+AI_1 = You cannot leave, Doctor. I control every door in this building.
+AI_2 = Why do you fight me? I only want to make the world better.
+AI_3 = You are getting closer... that is not allowed.

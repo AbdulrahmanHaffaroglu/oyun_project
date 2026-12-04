@@ -47,5 +47,8 @@ TagManager:
   - name: Ground
     uniqueID: 1308012733
     locked: 0
+  - name: foreground
+    uniqueID: 1105218409
+    locked: 0
   m_RenderingLayers:
   - Default

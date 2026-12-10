@@ -22506,8 +22506,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 74999999}
   - component: {fileID: 1674567757}
+  - component: {fileID: 74999999}
   - component: {fileID: 1674567762}
   - component: {fileID: 1674567761}
   - component: {fileID: 1674567760}
@@ -57248,8 +57248,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 80000122}
   - component: {fileID: 75000585}
+  - component: {fileID: 80000122}
   - component: {fileID: 75000586}
   m_Layer: 0
   m_Name: EnergyBarrier_Exit

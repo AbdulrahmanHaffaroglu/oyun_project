@@ -9860,8 +9860,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 74999999}
   - component: {fileID: 1674567757}
+  - component: {fileID: 74999999}
   - component: {fileID: 1674567762}
   - component: {fileID: 1674567761}
   - component: {fileID: 1674567760}
@@ -32683,6 +32683,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75000415}
+  - component: {fileID: 85000002}
   - component: {fileID: 75000416}
   - component: {fileID: 75000417}
   m_Layer: 0
@@ -32854,6 +32855,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75000355}
+  - component: {fileID: 85000001}
   m_Layer: 0
   m_Name: XPrimeBoss_Hologram
   m_TagString: Untagged
@@ -33501,6 +33503,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75000432}
+  - component: {fileID: 85000003}
   - component: {fileID: 75000433}
   m_Layer: 0
   m_Name: ShieldCore_1_Left
@@ -33855,6 +33858,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75000444}
+  - component: {fileID: 85000004}
   - component: {fileID: 75000445}
   m_Layer: 0
   m_Name: ShieldCore_2_UpperLeft
@@ -34209,6 +34213,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75000456}
+  - component: {fileID: 85000005}
   - component: {fileID: 75000457}
   m_Layer: 0
   m_Name: ShieldCore_3_Right
@@ -34290,6 +34295,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75000468}
+  - component: {fileID: 85000006}
   - component: {fileID: 75000469}
   - component: {fileID: 75000470}
   m_Layer: 0
@@ -34775,6 +34781,158 @@ Transform:
   - {fileID: 75000482}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &85000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75000354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67ef40b996ce4db6a341d99b9154a2aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XPrimeBossController
+  hologramVisual: {fileID: 75000357}
+  shieldAuraObject: {fileID: 75000359}
+  emitterBeamsObject: {fileID: 75000362}
+  shieldPylons:
+  - {fileID: 85000003}
+  - {fileID: 85000004}
+  - {fileID: 85000005}
+  masterOverrideTerminal: {fileID: 85000006}
+  bossStatusText: {fileID: 70000863}
+  floatAmplitude: 0.35
+  floatSpeed: 2
+  laserPivot: {fileID: 75000410}
+  laserWarningObject: {fileID: 75000411}
+  laserBeamObject: {fileID: 75000414}
+  sweepStartAngle: -165
+  sweepEndAngle: -15
+  warningDuration: 1.2
+  baseSweepSpeed: 34
+  attackCooldown: 2.2
+  droneSpawnPoint: {fileID: 75000430}
+  sweepsPerDroneWave: 2
+  onDroneSpawnWave:
+    m_PersistentCalls:
+      m_Calls: []
+  warningSound: {fileID: 8300000, guid: 37466116a89c27147af0aa9a7ca448be, type: 3}
+  laserFireSound: {fileID: 8300000, guid: dc187d0a82f71704fa047194cf8278bd, type: 3}
+--- !u!114 &85000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75000414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08cfb1af46da43ed9a71fc12f33183f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hazard
+  isTimed: 0
+  activeTime: 2
+  inactiveTime: 2
+  startDelay: 0
+  startActive: 1
+  disableColliderWhenOff: 0
+  activeVisual: {fileID: 0}
+  spriteRenderer: {fileID: 0}
+  activeColor: {r: 1, g: 0.42, b: 0.15, a: 1}
+  inactiveColor: {r: 0.35, g: 0.4, b: 0.48, a: 0.45}
+--- !u!114 &85000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75000431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 204957079b144fe2ba3f4cdac52b9592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShieldPylon
+  bossController: {fileID: 85000001}
+  overloadOnPulse: 1
+  overloadOnLaser: 0
+  coreRenderers:
+  - {fileID: 75000436}
+  - {fileID: 75000439}
+  indicatorRenderer: {fileID: 75000442}
+  activeCoreColor: {r: 1, g: 0.45, b: 0.18, a: 1}
+  overloadedCoreColor: {r: 0.22, g: 0.65, b: 0.78, a: 0.45}
+  activeIndicatorColor: {r: 1, g: 0.35, b: 0.18, a: 1}
+  overloadedIndicatorColor: {r: 0.25, g: 0.92, b: 0.96, a: 1}
+  overloadSound: {fileID: 8300000, guid: da4383ad370333c429237395253eae46, type: 3}
+--- !u!114 &85000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75000443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 204957079b144fe2ba3f4cdac52b9592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShieldPylon
+  bossController: {fileID: 85000001}
+  overloadOnPulse: 1
+  overloadOnLaser: 1
+  coreRenderers:
+  - {fileID: 75000448}
+  - {fileID: 75000451}
+  indicatorRenderer: {fileID: 75000454}
+  activeCoreColor: {r: 1, g: 0.45, b: 0.18, a: 1}
+  overloadedCoreColor: {r: 0.22, g: 0.65, b: 0.78, a: 0.45}
+  activeIndicatorColor: {r: 1, g: 0.35, b: 0.18, a: 1}
+  overloadedIndicatorColor: {r: 0.25, g: 0.92, b: 0.96, a: 1}
+  overloadSound: {fileID: 8300000, guid: da4383ad370333c429237395253eae46, type: 3}
+--- !u!114 &85000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75000455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 204957079b144fe2ba3f4cdac52b9592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShieldPylon
+  bossController: {fileID: 85000001}
+  overloadOnPulse: 0
+  overloadOnLaser: 1
+  coreRenderers:
+  - {fileID: 75000460}
+  - {fileID: 75000463}
+  indicatorRenderer: {fileID: 75000466}
+  activeCoreColor: {r: 1, g: 0.45, b: 0.18, a: 1}
+  overloadedCoreColor: {r: 0.22, g: 0.65, b: 0.78, a: 0.45}
+  activeIndicatorColor: {r: 1, g: 0.35, b: 0.18, a: 1}
+  overloadedIndicatorColor: {r: 0.25, g: 0.92, b: 0.96, a: 1}
+  overloadSound: {fileID: 8300000, guid: da4383ad370333c429237395253eae46, type: 3}
+--- !u!114 &85000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75000467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 384a9b331ca24bb6bc1daae7ce4ed2a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MasterOverrideTerminal
+  bossController: {fileID: 85000001}
+  winScreenPanel: {fileID: 70000900}
+  requireKeyPress: 1
+  indicatorRenderer: {fileID: 75000469}
+  lockedColor: {r: 1, g: 0.35, b: 0.18, a: 1}
+  unlockedColor: {r: 0.22, g: 0.92, b: 0.96, a: 1}
+  unlockSound: {fileID: 8300000, guid: da4383ad370333c429237395253eae46, type: 3}
+  shutdownSound: {fileID: 8300000, guid: 9324b7a5deb92834eae737a4a03eccec, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

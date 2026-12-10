@@ -21,6 +21,8 @@ public class Hazard : MonoBehaviour
     private Collider2D hazardCollider;
     private bool isActive;
     private bool hasKilled;
+    private float disabledUntil;
+    private Coroutine stunRoutine;
 
     private void Awake()
     {
@@ -38,10 +40,43 @@ public class Hazard : MonoBehaviour
 
         while (true)
         {
+            if (Time.time < disabledUntil)
+            {
+                yield return null;
+                continue;
+            }
+
             yield return new WaitForSeconds(isActive ? activeTime : inactiveTime);
+            if (Time.time < disabledUntil) continue;
+
             isActive = !isActive;
             ApplyVisualState();
         }
+    }
+
+    public void DisableTemporarily(float duration)
+    {
+        if (duration <= 0f || !gameObject.activeInHierarchy) return;
+
+        disabledUntil = Mathf.Max(disabledUntil, Time.time + duration);
+        isActive = false;
+        ApplyVisualState();
+
+        if (!isTimed)
+        {
+            if (stunRoutine != null) StopCoroutine(stunRoutine);
+            stunRoutine = StartCoroutine(RestoreStaticHazard());
+        }
+    }
+
+    private IEnumerator RestoreStaticHazard()
+    {
+        while (Time.time < disabledUntil)
+            yield return null;
+
+        isActive = true;
+        ApplyVisualState();
+        stunRoutine = null;
     }
 
     public void SetHazardActive(bool active)

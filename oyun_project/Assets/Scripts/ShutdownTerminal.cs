@@ -54,13 +54,14 @@ public class ShutdownTerminal : MonoBehaviour
         if (shutdownSound != null)
             AudioSource.PlayClipAtPoint(shutdownSound, transform.position);
 
-        SaveSystem.ClearSave();
-
         if (!string.IsNullOrEmpty(winSceneName))
         {
+            SaveSystem.SaveProgress(winSceneName);
             SaveSystem.LoadScene(winSceneName);
             return;
         }
+
+        SaveSystem.ClearSave();
 
         if (winScreenPanel != null)
         {

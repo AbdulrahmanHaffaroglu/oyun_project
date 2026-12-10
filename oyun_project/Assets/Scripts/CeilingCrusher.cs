@@ -18,6 +18,7 @@ public class CeilingCrusher : MonoBehaviour
     private Rigidbody2D rb;
     private bool isSlamming;
     private bool hasKilled;
+    private float disabledUntil;
 
     private void Awake()
     {
@@ -38,22 +39,46 @@ public class CeilingCrusher : MonoBehaviour
 
         while (true)
         {
+            yield return WaitWhileDisabled();
             yield return new WaitForSeconds(waitAtTop);
+            yield return WaitWhileDisabled();
 
             isSlamming = true;
             yield return MoveToPosition(bottomPosition, slamSpeed);
             isSlamming = false;
 
             yield return new WaitForSeconds(waitAtBottom);
+            yield return WaitWhileDisabled();
 
             yield return MoveToPosition(topPosition, riseSpeed);
         }
+    }
+
+    public void DisableTemporarily(float duration)
+    {
+        if (duration <= 0f) return;
+
+        disabledUntil = Mathf.Max(disabledUntil, Time.time + duration);
+        isSlamming = false;
+    }
+
+    private IEnumerator WaitWhileDisabled()
+    {
+        while (Time.time < disabledUntil)
+            yield return null;
     }
 
     private IEnumerator MoveToPosition(Vector3 target, float moveSpeed)
     {
         while (Vector3.Distance(GetCurrentPosition(), target) > 0.01f)
         {
+            if (Time.time < disabledUntil)
+            {
+                isSlamming = false;
+                yield return new WaitForFixedUpdate();
+                continue;
+            }
+
             Vector3 next = Vector3.MoveTowards(GetCurrentPosition(), target, moveSpeed * Time.fixedDeltaTime);
             if (rb != null)
                 rb.MovePosition(next);

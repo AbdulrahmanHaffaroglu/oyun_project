@@ -21,6 +21,7 @@ public class ElectricFloor : MonoBehaviour
     private bool isOn;
     private bool playerTouching;
     private bool hasKilled;
+    private float disabledUntil;
 
     private void Awake()
     {
@@ -37,10 +38,27 @@ public class ElectricFloor : MonoBehaviour
 
         while (true)
         {
+            if (Time.time < disabledUntil)
+            {
+                if (isOn) SetState(false);
+                yield return null;
+                continue;
+            }
+
             yield return new WaitForSeconds(isOn ? onTime : offTime);
+            if (Time.time < disabledUntil) continue;
+
             isOn = !isOn;
             SetState(isOn);
         }
+    }
+
+    public void DisableTemporarily(float duration)
+    {
+        if (duration <= 0f) return;
+
+        disabledUntil = Mathf.Max(disabledUntil, Time.time + duration);
+        SetState(false);
     }
 
     private void SetState(bool active)

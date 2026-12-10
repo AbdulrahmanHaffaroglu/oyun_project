@@ -20,6 +20,12 @@ public class MovingPlatform : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        }
+
         pointA = transform.position;
         pointB = pointA + (Vector3)moveOffset;
         targetPoint = pointB;
@@ -62,31 +68,40 @@ public class MovingPlatform : MonoBehaviour
     {
         if (delta.sqrMagnitude <= 0f) return;
 
+        // Carry horizontally always; carry downward when descending (MovePosition pushes riders upward naturally)
+        Vector2 riderOffset = new Vector2(delta.x, delta.y < 0f ? delta.y : 0f);
+        if (riderOffset.sqrMagnitude <= 0f) return;
+
         foreach (Rigidbody2D rider in riders)
         {
             if (rider != null)
-                rider.position += delta;
+                rider.position += riderOffset;
         }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.rigidbody == null) return;
+        TryAddRider(collision);
+    }
 
-        for (int i = 0; i < collision.contactCount; i++)
-        {
-            if (collision.GetContact(i).normal.y < -0.5f)
-            {
-                riders.Add(collision.rigidbody);
-                return;
-            }
-        }
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        TryAddRider(collision);
     }
 
     private void OnCollisionExit2D(Collision2D collision)
     {
         if (collision.rigidbody != null)
             riders.Remove(collision.rigidbody);
+    }
+
+    private void TryAddRider(Collision2D collision)
+    {
+        if (collision.rigidbody == null) return;
+        if (collision.rigidbody.bodyType != RigidbodyType2D.Dynamic) return;
+
+        if (collision.transform.position.y > transform.position.y)
+            riders.Add(collision.rigidbody);
     }
 
     private void OnDrawGizmosSelected()

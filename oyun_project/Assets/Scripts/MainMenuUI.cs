@@ -1,0 +1,95 @@
+using TMPro;
+using UnityEngine;
+
+public class MainMenuUI : MonoBehaviour
+{
+    [Header("Scene Settings")]
+    [SerializeField] private string firstLevelScene = "Level1";
+
+    [Header("UI References")]
+    [SerializeField] private UnityEngine.UI.Button newGameButton;
+    [SerializeField] private UnityEngine.UI.Button continueButton;
+    [SerializeField] private UnityEngine.UI.Button exitButton;
+    [SerializeField] private TMP_Text statusText;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip clickClip;
+
+    private void Awake()
+    {
+        Time.timeScale = 1f;
+
+        if (newGameButton != null)
+            newGameButton.onClick.AddListener(OnNewGameClicked);
+
+        if (continueButton != null)
+            continueButton.onClick.AddListener(OnContinueClicked);
+
+        if (exitButton != null)
+            exitButton.onClick.AddListener(OnExitClicked);
+    }
+
+    private void Start()
+    {
+        RefreshContinueButton();
+    }
+
+    public void RefreshContinueButton()
+    {
+        bool hasSave = SaveSystem.HasSave();
+
+        if (continueButton != null)
+        {
+            continueButton.interactable = hasSave;
+
+            TMP_Text label = continueButton.GetComponentInChildren<TMP_Text>();
+            if (label != null)
+                label.color = hasSave ? new Color(0.95f, 0.97f, 1f, 1f) : new Color(0.55f, 0.62f, 0.70f, 0.55f);
+
+            UnityEngine.UI.Image bg = continueButton.GetComponent<UnityEngine.UI.Image>();
+            if (bg != null)
+                bg.color = hasSave ? Color.white : new Color(0.75f, 0.75f, 0.75f, 0.45f);
+        }
+
+        if (statusText != null)
+        {
+            statusText.text = hasSave
+                ? $"LAST CHECKPOINT: {SaveSystem.GetSavedScene(firstLevelScene).ToUpper()}"
+                : "NO SAVED SESSION";
+        }
+    }
+
+    public void OnNewGameClicked()
+    {
+        PlayClickSound();
+        SaveSystem.ClearSave();
+        SaveSystem.SaveProgress(firstLevelScene);
+        SaveSystem.LoadScene(firstLevelScene);
+    }
+
+    public void OnContinueClicked()
+    {
+        if (!SaveSystem.HasSave()) return;
+
+        PlayClickSound();
+        string targetScene = SaveSystem.GetSavedScene(firstLevelScene);
+        SaveSystem.LoadScene(targetScene);
+    }
+
+    public void OnExitClicked()
+    {
+        PlayClickSound();
+        Application.Quit();
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
+    }
+
+    private void PlayClickSound()
+    {
+        if (sfxSource != null && clickClip != null)
+            sfxSource.PlayOneShot(clickClip);
+    }
+}

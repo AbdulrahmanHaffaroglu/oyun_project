@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class LevelDoor : MonoBehaviour
 {
     [Tooltip("Exact name of the scene to load (e.g. Level2).")]
     public string nextSceneName = "Level2";
+
+    [Tooltip("Optional room or door identifier saved for Continue.")]
+    public string doorId = "";
 
     [Tooltip("If checked, the player must press E while standing at the door. If unchecked, touching the door loads immediately.")]
     public bool requireKeyPress = false;
@@ -65,25 +67,7 @@ public class LevelDoor : MonoBehaviour
         if (hasTriggered || string.IsNullOrEmpty(nextSceneName)) return;
         hasTriggered = true;
 
-        if (Application.CanStreamedLevelBeLoaded(nextSceneName))
-        {
-            SceneManager.LoadScene(nextSceneName);
-            return;
-        }
-
-#if UNITY_EDITOR
-        string scenePath = $"Assets/Scenes/{nextSceneName}.unity";
-        if (System.IO.File.Exists(scenePath))
-        {
-            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                scenePath,
-                new LoadSceneParameters(LoadSceneMode.Single)
-            );
-            return;
-        }
-#endif
-
-        Debug.LogError($"Scene '{nextSceneName}' could not be loaded. Add it in File > Build Profiles > Scene List.");
-        hasTriggered = false;
+        SaveSystem.SaveProgress(nextSceneName, doorId);
+        SaveSystem.LoadScene(nextSceneName);
     }
 }

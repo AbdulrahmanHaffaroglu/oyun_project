@@ -22,6 +22,11 @@ public class CeilingCrusher : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        }
         topPosition = transform.position;
         bottomPosition = topPosition + Vector3.down * dropDistance;
     }

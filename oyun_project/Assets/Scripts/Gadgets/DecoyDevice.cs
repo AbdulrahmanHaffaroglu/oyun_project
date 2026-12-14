@@ -13,10 +13,10 @@ using UnityEngine;
 public class DecoyDevice : MonoBehaviour
 {
     [Header("Noise")]
-    [SerializeField, Min(0.5f)] private float noiseRadius = 8f;
-    [SerializeField, Min(0.1f)] private float pulseInterval = 0.75f;
+    [SerializeField, Min(0.5f)] private float noiseRadius = 6f;
+    [SerializeField, Min(0.1f)] private float pulseInterval = 0.8f;
     [Tooltip("Seconds the decoy keeps making noise once activated.")]
-    [SerializeField, Min(0.5f)] private float activeDuration = 5.5f;
+    [SerializeField, Min(0.5f)] private float activeDuration = 4f;
     [Tooltip("Activates after this many seconds even if it never lands.")]
     [SerializeField, Min(0f)] private float fuseTime = 1.2f;
     [SerializeField] private LayerMask listenerMask = ~0;
@@ -24,6 +24,14 @@ public class DecoyDevice : MonoBehaviour
     [Header("Physics")]
     [SerializeField, Min(0.05f)] private float radius = 0.22f;
     [SerializeField, Min(0f)] private float gravityScale = 2f;
+
+    [Header("Sprites (Weapons Pack)")]
+    [SerializeField] private Sprite[] thrownFrames;
+    [SerializeField, Min(1f)] private float thrownFps = 12f;
+    [SerializeField] private Sprite[] activeFrames;
+    [SerializeField, Min(1f)] private float activeFps = 6f;
+    [SerializeField] private Sprite[] soundwaveFrames;
+    [SerializeField, Min(1f)] private float soundwaveFps = 8f;
 
     [Header("Visuals & Audio")]
     [SerializeField] private SpriteRenderer body;
@@ -37,10 +45,17 @@ public class DecoyDevice : MonoBehaviour
     private CircleCollider2D circle;
     private Transform owner;
     private bool activated;
+    private float activatedAt;
     private float expiresAt;
     private float launchedAt;
+    private SpriteRenderer soundwaveRenderer;
+    private Coroutine soundwaveRoutine;
     private readonly List<Collider2D> hits = new List<Collider2D>(16);
     private Material ringMaterial;
+
+    private bool HasRealSprites =>
+        (thrownFrames != null && thrownFrames.Length > 0) ||
+        (activeFrames != null && activeFrames.Length > 0);
 
     public bool IsActive => activated && Time.time < expiresAt;
     public float NoiseRadius => noiseRadius;
@@ -60,10 +75,20 @@ public class DecoyDevice : MonoBehaviour
 
         if (body == null) body = GetComponent<SpriteRenderer>();
         if (body == null) body = gameObject.AddComponent<SpriteRenderer>();
-        if (body.sprite == null) body.sprite = GadgetUtility.Circle;
-        body.color = idleColor;
         body.sortingOrder = 6;
-        if (body.sprite == GadgetUtility.Circle) transform.localScale = Vector3.one * (radius * 2f);
+
+        if (HasRealSprites)
+        {
+            body.color = Color.white;
+            transform.localScale = Vector3.one;
+            if (thrownFrames != null && thrownFrames.Length > 0) body.sprite = thrownFrames[0];
+        }
+        else
+        {
+            if (body.sprite == null) body.sprite = GadgetUtility.Circle;
+            body.color = idleColor;
+            if (body.sprite == GadgetUtility.Circle) transform.localScale = Vector3.one * (radius * 2f);
+        }
     }
 
     public void Launch(Vector2 velocity, Transform thrower)
@@ -79,8 +104,24 @@ public class DecoyDevice : MonoBehaviour
 
     private void Update()
     {
-        if (!activated && fuseTime > 0f && launchedAt > 0f && Time.time - launchedAt >= fuseTime)
-            Activate();
+        if (!activated)
+        {
+            if (body != null && thrownFrames != null && thrownFrames.Length > 0)
+            {
+                int idx = Mathf.FloorToInt((Time.time - launchedAt) * thrownFps) % thrownFrames.Length;
+                body.sprite = thrownFrames[idx];
+            }
+
+            if (fuseTime > 0f && launchedAt > 0f && Time.time - launchedAt >= fuseTime)
+                Activate();
+            return;
+        }
+
+        if (body != null && activeFrames != null && activeFrames.Length > 0)
+        {
+            int idx = Mathf.FloorToInt((Time.time - activatedAt) * activeFps) % activeFrames.Length;
+            body.sprite = activeFrames[idx];
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -95,8 +136,9 @@ public class DecoyDevice : MonoBehaviour
     {
         if (activated) return;
         activated = true;
-        expiresAt = Time.time + activeDuration;
-        body.color = decoyColor;
+        activatedAt = Time.time;
+        expiresAt = activatedAt + activeDuration;
+        if (body != null) body.color = HasRealSprites ? Color.white : decoyColor;
         StartCoroutine(PulseLoop());
     }
 
@@ -113,7 +155,16 @@ public class DecoyDevice : MonoBehaviour
     private void EmitPulse()
     {
         if (pulseSound != null) AudioSource.PlayClipAtPoint(pulseSound, transform.position, pulseVolume);
-        StartCoroutine(RingWave());
+
+        if (soundwaveFrames != null && soundwaveFrames.Length > 0)
+        {
+            if (soundwaveRoutine != null) StopCoroutine(soundwaveRoutine);
+            soundwaveRoutine = StartCoroutine(PlaySoundwaveSprite());
+        }
+        else
+        {
+            StartCoroutine(RingWave());
+        }
 
         ContactFilter2D filter = new ContactFilter2D { useTriggers = true, useLayerMask = true, layerMask = listenerMask };
         hits.Clear();
@@ -129,7 +180,30 @@ public class DecoyDevice : MonoBehaviour
         }
     }
 
-    /// <summary>Expanding cyan ring that fades out - the visible "sound wave".</summary>
+    private IEnumerator PlaySoundwaveSprite()
+    {
+        if (soundwaveRenderer == null)
+        {
+            Transform existing = transform.Find("Soundwave");
+            GameObject swObj = existing != null ? existing.gameObject : new GameObject("Soundwave");
+            if (existing == null) swObj.transform.SetParent(transform, false);
+            swObj.transform.localPosition = Vector3.zero;
+            soundwaveRenderer = swObj.GetComponent<SpriteRenderer>() ?? swObj.AddComponent<SpriteRenderer>();
+            soundwaveRenderer.sortingOrder = 7;
+        }
+
+        soundwaveRenderer.enabled = true;
+        float frameTime = 1f / Mathf.Max(1f, soundwaveFps);
+        for (int i = 0; i < soundwaveFrames.Length; i++)
+        {
+            soundwaveRenderer.sprite = soundwaveFrames[i];
+            yield return new WaitForSeconds(frameTime);
+        }
+        soundwaveRenderer.enabled = false;
+        soundwaveRoutine = null;
+    }
+
+    /// <summary>Fallback expanding cyan ring when no soundwave sprite frames are assigned.</summary>
     private IEnumerator RingWave()
     {
         const int segments = 40;

@@ -3,17 +3,22 @@ using UnityEngine;
 /// <summary>
 /// Fast cyan electric pulse fired by <see cref="PulseGunGadget"/>.
 /// Hitting an AI enemy (<see cref="IStunnable"/>) disables it for <see cref="stunDuration"/> seconds without
-/// destroying it. Also triggers the project's existing <c>DisableTemporarily(float)</c> hooks (ShieldPylon,
-/// EnergyBarrier, Hazard, ...). Dissipates on solid walls.
+/// destroying it. Also flips fuseboxes (<see cref="SwitchAndBarrier"/>) permanently and triggers existing
+/// <c>DisableTemporarily(float)</c> hooks (ShieldPylon, EnergyBarrier, Hazard, ...).
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(CircleCollider2D))]
 public class PulseProjectile : MonoBehaviour
 {
-    [SerializeField, Min(1f)] private float speed = 24f;
+    [SerializeField, Min(1f)] private float speed = 14f;
+    [SerializeField, Min(0.5f)] private float maxRange = 8f;
     [SerializeField, Min(0.1f)] private float lifetime = 1.2f;
     [SerializeField, Min(0f)] private float stunDuration = 3f;
     [SerializeField, Min(0.05f)] private float radius = 0.18f;
+
+    [Header("Sprites (Weapons Pack)")]
+    [SerializeField] private Sprite[] boltFrames;
+    [SerializeField, Min(1f)] private float boltFps = 12f;
 
     [Header("Visuals & Audio (Optional)")]
     [SerializeField] private SpriteRenderer body;
@@ -25,8 +30,12 @@ public class PulseProjectile : MonoBehaviour
     private Rigidbody2D rb;
     private CircleCollider2D circle;
     private Transform owner;
+    private Vector2 startPos;
+    private float launchedAt;
     private float dieAt;
     private bool spent;
+
+    private bool HasBoltSprites => boltFrames != null && boltFrames.Length > 0;
 
     public float StunDuration { get => stunDuration; set => stunDuration = Mathf.Max(0f, value); }
 
@@ -43,12 +52,22 @@ public class PulseProjectile : MonoBehaviour
 
         if (body == null) body = GetComponent<SpriteRenderer>();
         if (body == null) body = gameObject.AddComponent<SpriteRenderer>();
-        if (body.sprite == null) body.sprite = GadgetUtility.Circle;
-        body.color = pulseColor;
         body.sortingOrder = 7;
-        transform.localScale = Vector3.one * (radius * 2.2f);
 
-        if (trail == null)
+        if (HasBoltSprites)
+        {
+            body.sprite = boltFrames[0];
+            body.color = Color.white;
+            transform.localScale = Vector3.one;
+        }
+        else
+        {
+            if (body.sprite == null) body.sprite = GadgetUtility.Circle;
+            body.color = pulseColor;
+            transform.localScale = Vector3.one * (radius * 2.2f);
+        }
+
+        if (trail == null && !HasBoltSprites)
         {
             trail = gameObject.AddComponent<TrailRenderer>();
             trail.time = 0.12f;
@@ -64,8 +83,21 @@ public class PulseProjectile : MonoBehaviour
     public void Launch(Vector2 dir, Transform shooter)
     {
         owner = shooter;
-        dieAt = Time.time + lifetime;
-        rb.linearVelocity = (dir.sqrMagnitude > 0f ? dir.normalized : Vector2.right) * speed;
+        startPos = rb.position;
+        launchedAt = Time.time;
+        dieAt = launchedAt + lifetime;
+
+        Vector2 direction = dir.sqrMagnitude > 0f ? dir.normalized : Vector2.right;
+        if (HasBoltSprites)
+        {
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            Vector3 s = transform.localScale;
+            s.y = Mathf.Abs(s.y) * (Mathf.Abs(angle) > 90f ? -1f : 1f);
+            transform.localScale = s;
+        }
+
+        rb.linearVelocity = direction * speed;
 
         if (owner != null)
             foreach (Collider2D c in owner.GetComponentsInChildren<Collider2D>(true))
@@ -74,7 +106,19 @@ public class PulseProjectile : MonoBehaviour
 
     private void Update()
     {
-        if (!spent && Time.time >= dieAt) Destroy(gameObject);
+        if (spent) return;
+
+        if (Time.time >= dieAt || Vector2.Distance(startPos, rb.position) >= maxRange)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (HasBoltSprites && body != null)
+        {
+            int idx = Mathf.FloorToInt((Time.time - launchedAt) * boltFps) % boltFrames.Length;
+            body.sprite = boltFrames[idx];
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -86,13 +130,15 @@ public class PulseProjectile : MonoBehaviour
         if (other.GetComponentInParent<StandingPlatformProjectile>() != null) return;
 
         IStunnable stunnable = other.GetComponentInParent<IStunnable>();
+        SwitchAndBarrier fuseSwitch = other.GetComponentInParent<SwitchAndBarrier>();
         bool legacyTarget = HasLegacyPulseHook(other);
 
         // Ignore pure trigger zones (thought zones, door triggers...) unless they react to the pulse.
-        if (other.isTrigger && stunnable == null && legacyTarget == false && !GadgetUtility.IsEnemy(other)) return;
+        if (other.isTrigger && stunnable == null && fuseSwitch == null && !legacyTarget && !GadgetUtility.IsEnemy(other)) return;
 
         Vector2 hitPoint = other.ClosestPoint(transform.position);
         if (stunnable != null) stunnable.Stun(stunDuration, hitPoint);
+        if (fuseSwitch != null) fuseSwitch.TriggerSwitch();
 
         if (legacyTarget)
         {

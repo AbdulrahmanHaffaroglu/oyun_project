@@ -15,6 +15,7 @@ public abstract class Gadget : MonoBehaviour
     [Header("Gadget Info")]
     [SerializeField] private string gadgetName = "Gadget";
     [SerializeField] private Sprite icon;
+    [SerializeField] private Sprite handSprite;
     [SerializeField, Min(0f)] private float cooldown = 0.5f;
 
     [Header("Feedback (Optional)")]
@@ -26,6 +27,7 @@ public abstract class Gadget : MonoBehaviour
 
     public string GadgetName => gadgetName;
     public Sprite Icon => icon;
+    public virtual Sprite CurrentHandSprite => handSprite;
     public bool IsReady => Time.time >= nextFireTime;
 
     /// <summary>Set by the manager: who owns this gadget, where it fires from, where it aims.</summary>

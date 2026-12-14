@@ -11,7 +11,7 @@ public class StandingPlatformGadget : Gadget
     [Header("Standing Platform")]
     [Tooltip("Prefab with StandingPlatformProjectile. If empty, one is generated at runtime.")]
     [SerializeField] private StandingPlatformProjectile projectilePrefab;
-    [SerializeField, Min(1)] private int maxActivePlatforms = 1;
+    [SerializeField, Min(1)] private int maxActivePlatforms = 2;
 
     private readonly List<StandingPlatformProjectile> active = new List<StandingPlatformProjectile>();
     private StandingPlatformProjectile inFlight;

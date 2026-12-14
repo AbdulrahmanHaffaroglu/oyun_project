@@ -24,6 +24,10 @@ public class EnemyStunHandler : MonoBehaviour, IStunnable
     [SerializeField] private Color sparkColor = new Color32(0x0F, 0xD6, 0xE0, 0xFF);
     [SerializeField] private Color dimmedColor = new Color32(0x34, 0x10, 0x1A, 0xFF);
     [SerializeField, Min(0.02f)] private float flickerInterval = 0.08f;
+    [Tooltip("Animated stun_effect frames shown over the stunned enemy.")]
+    [SerializeField] private Sprite[] stunEffectFrames;
+    [SerializeField, Min(1f)] private float stunEffectFps = 10f;
+    [SerializeField] private Vector2 stunEffectOffset = new Vector2(0f, 0.8f);
 
     [Header("Events (Optional)")]
     [SerializeField] private UnityEvent onStunned;
@@ -33,6 +37,7 @@ public class EnemyStunHandler : MonoBehaviour, IStunnable
     private Color[] originalColors;
     private bool[] behaviourWasEnabled;
     private RigidbodyType2D originalBodyType;
+    private SpriteRenderer stunEffectRenderer;
     private float stunnedUntil;
     private Coroutine routine;
 
@@ -100,6 +105,9 @@ public class EnemyStunHandler : MonoBehaviour, IStunnable
         if (hideWhileStunned != null)
             foreach (GameObject go in hideWhileStunned) if (go != null) go.SetActive(false);
 
+        EnsureStunEffectRenderer();
+        if (stunEffectRenderer != null) stunEffectRenderer.enabled = true;
+
         if (freezeRigidbody && rb != null)
         {
             originalBodyType = rb.bodyType;
@@ -123,7 +131,31 @@ public class EnemyStunHandler : MonoBehaviour, IStunnable
         if (hideWhileStunned != null)
             foreach (GameObject go in hideWhileStunned) if (go != null) go.SetActive(true);
 
+        if (stunEffectRenderer != null) stunEffectRenderer.enabled = false;
+
         if (freezeRigidbody && rb != null) rb.bodyType = originalBodyType;
+    }
+
+    private void Update()
+    {
+        if (IsStunned && stunEffectRenderer != null && stunEffectFrames != null && stunEffectFrames.Length > 0)
+        {
+            int idx = Mathf.FloorToInt(Time.time * stunEffectFps) % stunEffectFrames.Length;
+            stunEffectRenderer.sprite = stunEffectFrames[idx];
+        }
+    }
+
+    private void EnsureStunEffectRenderer()
+    {
+        if (stunEffectRenderer != null || stunEffectFrames == null || stunEffectFrames.Length == 0) return;
+        Transform existing = transform.Find("StunEffect");
+        GameObject obj = existing != null ? existing.gameObject : new GameObject("StunEffect");
+        if (existing == null) obj.transform.SetParent(transform, false);
+        obj.transform.localPosition = stunEffectOffset;
+        stunEffectRenderer = obj.GetComponent<SpriteRenderer>() ?? obj.AddComponent<SpriteRenderer>();
+        stunEffectRenderer.sprite = stunEffectFrames[0];
+        stunEffectRenderer.sortingOrder = 8;
+        stunEffectRenderer.enabled = false;
     }
 
     private void FixedUpdate()

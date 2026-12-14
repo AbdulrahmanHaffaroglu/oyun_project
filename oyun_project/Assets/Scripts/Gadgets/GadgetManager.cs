@@ -19,8 +19,12 @@ public class GadgetManager : MonoBehaviour
     [SerializeField, Min(0)] private int startingSlot = 0;
 
     [Header("Aiming")]
-    [Tooltip("Optional pivot rotated to face the cursor (e.g. an arm/gun sprite).")]
+    [Tooltip("Pivot at the player's hand rotated to face the cursor (GunPivot).")]
     [SerializeField] private Transform aimPivot;
+    [Tooltip("SpriteRenderer on GunPivot that displays the currently held gadget sprite.")]
+    [SerializeField] private SpriteRenderer gunRenderer;
+    [Tooltip("Flip the player sprite horizontally to face the mouse cursor.")]
+    [SerializeField] private bool flipPlayerTowardMouse = true;
     [Tooltip("Where projectiles spawn. If empty, uses player position + Muzzle Distance along the aim.")]
     [SerializeField] private Transform muzzle;
     [SerializeField, Min(0f)] private float muzzleDistance = 0.8f;
@@ -34,6 +38,7 @@ public class GadgetManager : MonoBehaviour
     [Header("HUD (Optional - auto-found)")]
     [SerializeField] private GameHUD hud;
 
+    private PlayerMovement playerMovement;
     private int currentIndex = -1;
 
     public Gadget Current => IsValid(currentIndex) ? gadgets[currentIndex] : null;
@@ -45,6 +50,10 @@ public class GadgetManager : MonoBehaviour
 
     private void Awake()
     {
+        playerMovement = GetComponent<PlayerMovement>();
+        if (gunRenderer == null && aimPivot != null)
+            gunRenderer = aimPivot.GetComponentInChildren<SpriteRenderer>(true);
+
         if (autoCollectChildren)
         {
             foreach (Gadget g in GetComponentsInChildren<Gadget>(true))
@@ -68,6 +77,7 @@ public class GadgetManager : MonoBehaviour
 
         UpdateAim();
         HandleSwitching();
+        SyncHandSprite();
 
         Mouse mouse = Mouse.current;
         Gadget current = Current;
@@ -87,6 +97,15 @@ public class GadgetManager : MonoBehaviour
         Current.OnEquipped();
 
         if (hud != null) hud.SetActiveInvention(Current.Icon, Current.GadgetName);
+        SyncHandSprite();
+    }
+
+    private void SyncHandSprite()
+    {
+        if (gunRenderer == null) return;
+        Sprite s = Current != null ? Current.CurrentHandSprite : null;
+        gunRenderer.sprite = s;
+        gunRenderer.enabled = s != null;
     }
 
     public void AddGadget(Gadget gadget, bool equip = true)
@@ -117,12 +136,22 @@ public class GadgetManager : MonoBehaviour
         Vector2 dir = AimWorldPoint - AimOrigin;
         if (dir.sqrMagnitude > 0.0001f) AimDirection = dir.normalized;
 
+        if (flipPlayerTowardMouse && playerMovement != null && Mathf.Abs(AimDirection.x) > 0.05f)
+            playerMovement.SetFacing(AimDirection.x > 0f);
+
         if (aimPivot != null)
         {
-            float angle = Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg;
+            float worldAngle = Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg;
             // Compensate for the player's horizontal flip so the pivot still points at the cursor.
-            if (transform.lossyScale.x < 0f) angle = 180f - angle;
-            aimPivot.localRotation = Quaternion.Euler(0f, 0f, angle);
+            bool parentFlipped = transform.lossyScale.x < 0f;
+            float localAngle = Mathf.DeltaAngle(0f, parentFlipped ? 180f - worldAngle : worldAngle);
+            aimPivot.localRotation = Quaternion.Euler(0f, 0f, localAngle);
+
+            // Prevent the gun from appearing upside down when rotated past vertical.
+            Vector3 s = aimPivot.localScale;
+            float absY = Mathf.Abs(s.y);
+            s.y = Mathf.Abs(localAngle) > 90f ? -absY : absY;
+            aimPivot.localScale = s;
         }
     }
 

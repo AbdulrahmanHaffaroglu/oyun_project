@@ -68,6 +68,16 @@ public class PlayerMovement : MonoBehaviour
         return false;
     }
 
+    /// <summary>Forces facing direction without desyncing movement flip logic (used by GadgetManager aiming).</summary>
+    public void SetFacing(bool faceRight)
+    {
+        if (isFacingRight == faceRight) return;
+        isFacingRight = faceRight;
+        Vector3 localScale = transform.localScale;
+        localScale.x = Mathf.Abs(localScale.x) * (faceRight ? 1f : -1f);
+        transform.localScale = localScale;
+    }
+
     private void Flip()
     {
         if (isFacingRight && horizontal < 0f || !isFacingRight && horizontal > 0f)

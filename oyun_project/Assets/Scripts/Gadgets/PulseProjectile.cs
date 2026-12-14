@@ -11,7 +11,7 @@ using UnityEngine;
 public class PulseProjectile : MonoBehaviour
 {
     [SerializeField, Min(1f)] private float speed = 14f;
-    [SerializeField, Min(0.5f)] private float maxRange = 8f;
+    [SerializeField, Min(0.5f)] private float maxRange = 4f;
     [SerializeField, Min(0.1f)] private float lifetime = 1.2f;
     [SerializeField, Min(0f)] private float stunDuration = 3f;
     [SerializeField, Min(0.05f)] private float radius = 0.18f;

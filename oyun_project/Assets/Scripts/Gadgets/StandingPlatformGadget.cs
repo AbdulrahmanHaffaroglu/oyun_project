@@ -3,8 +3,9 @@ using UnityEngine;
 
 /// <summary>
 /// Invention 1 - Standing Platform.
-/// Left Click: fire a cyan bolt toward the cursor. Left Click again (or Right Click) while it flies:
-/// freeze it into a solid platform. Firing again replaces the oldest platform beyond the max limit.
+/// Left Click: fire a cyan bolt toward the mouse click point, where it stops and becomes a solid
+/// platform. Right Click deploys early if still in flight. Firing again replaces the oldest platform
+/// beyond the max limit.
 /// </summary>
 public class StandingPlatformGadget : Gadget
 {
@@ -15,17 +16,6 @@ public class StandingPlatformGadget : Gadget
 
     private readonly List<StandingPlatformProjectile> active = new List<StandingPlatformProjectile>();
     private StandingPlatformProjectile inFlight;
-
-    public override void Primary()
-    {
-        // Second click while the bolt is travelling = deploy it (no cooldown cost).
-        if (inFlight != null && inFlight.IsFlying)
-        {
-            DeployInFlight();
-            return;
-        }
-        base.Primary();
-    }
 
     public override void Secondary() => DeployInFlight();
 
@@ -41,13 +31,18 @@ public class StandingPlatformGadget : Gadget
             if (oldest != null) oldest.Remove();
         }
 
+        Vector2 origin = MuzzlePosition;
+        Vector2 toTarget = AimPoint - origin;
+        float clickDistance = toTarget.magnitude;
+        Vector2 dir = clickDistance > 0.001f ? toTarget / clickDistance : AimDirection;
+
         StandingPlatformProjectile p = projectilePrefab != null
-            ? Instantiate(projectilePrefab, MuzzlePosition, Quaternion.identity)
-            : CreateRuntimeProjectile(MuzzlePosition);
+            ? Instantiate(projectilePrefab, origin, Quaternion.identity)
+            : CreateRuntimeProjectile(origin);
         if (p == null) return false;
 
         p.Removed += OnRemoved;
-        p.Launch(AimDirection, Owner);
+        p.Launch(dir, Owner, clickDistance);
         active.Add(p);
         inFlight = p;
         return true;

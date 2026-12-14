@@ -54,6 +54,7 @@ public class StandingPlatformProjectile : MonoBehaviour
     private PlatformEffector2D effector;
     private Vector2 startPos;
     private Vector2 direction = Vector2.right;
+    private float targetDistance;
     private float launchedAt;
     private float deployedAt;
 
@@ -90,10 +91,13 @@ public class StandingPlatformProjectile : MonoBehaviour
         ApplyVisualMode(projectileSize, flyingColor);
     }
 
-    public void Launch(Vector2 dir, Transform owner)
+    public void Launch(Vector2 dir, Transform owner) => Launch(dir, owner, maxRange);
+
+    public void Launch(Vector2 dir, Transform owner, float stopDistance)
     {
         direction = dir.sqrMagnitude > 0f ? dir.normalized : Vector2.right;
         startPos = rb.position;
+        targetDistance = Mathf.Clamp(stopDistance, 0f, maxRange);
         launchedAt = Time.time;
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -107,6 +111,14 @@ public class StandingPlatformProjectile : MonoBehaviour
         if (owner != null)
             foreach (Collider2D c in owner.GetComponentsInChildren<Collider2D>(true))
                 Physics2D.IgnoreCollision(box, c, true);
+
+        if (targetDistance <= 0.05f)
+        {
+            Vector2 stopPos = startPos + direction * targetDistance;
+            rb.position = stopPos;
+            transform.position = stopPos;
+            Deploy();
+        }
     }
 
     /// <summary>Stop mid-air and become a solid platform.</summary>
@@ -157,8 +169,17 @@ public class StandingPlatformProjectile : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (CurrentState == State.Flying && Vector2.Distance(startPos, rb.position) >= maxRange)
-            Deploy(); // out of range: auto-freeze so the shot is never wasted
+        if (CurrentState != State.Flying) return;
+
+        float travelled = Vector2.Distance(startPos, rb.position);
+        float step = speed * Time.fixedDeltaTime;
+        if (travelled + step >= targetDistance)
+        {
+            Vector2 stopPos = startPos + direction * targetDistance;
+            rb.position = stopPos;
+            transform.position = stopPos;
+            Deploy();
+        }
     }
 
     private void Update()

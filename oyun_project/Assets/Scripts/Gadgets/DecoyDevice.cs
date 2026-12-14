@@ -188,7 +188,8 @@ public class DecoyDevice : MonoBehaviour
             GameObject swObj = existing != null ? existing.gameObject : new GameObject("Soundwave");
             if (existing == null) swObj.transform.SetParent(transform, false);
             swObj.transform.localPosition = Vector3.zero;
-            soundwaveRenderer = swObj.GetComponent<SpriteRenderer>() ?? swObj.AddComponent<SpriteRenderer>();
+            soundwaveRenderer = swObj.GetComponent<SpriteRenderer>();
+            if (soundwaveRenderer == null) soundwaveRenderer = swObj.AddComponent<SpriteRenderer>();
             soundwaveRenderer.sortingOrder = 7;
         }
 

@@ -409,10 +409,11 @@ public static class GadgetsSetupEditor
         if (playerObj.CompareTag("Untagged"))
             playerObj.tag = "Player";
 
-        GadgetManager manager = playerObj.GetComponent<GadgetManager>()
-            ?? Undo.AddComponent<GadgetManager>(playerObj);
+        GadgetManager manager = playerObj.GetComponent<GadgetManager>();
+        if (manager == null) manager = Undo.AddComponent<GadgetManager>(playerObj);
 
-        Transform gunPivot = playerObj.transform.Find("GunPivot") ?? playerObj.transform.Find("AimPivot");
+        Transform gunPivot = playerObj.transform.Find("GunPivot");
+        if (gunPivot == null) gunPivot = playerObj.transform.Find("AimPivot");
         if (gunPivot == null)
         {
             GameObject pivotObj = new GameObject("GunPivot");
@@ -430,8 +431,8 @@ public static class GadgetsSetupEditor
         gunPivot.localPosition = new Vector3(0.03f, -0.01f, 0f);
         gunPivot.localScale = new Vector3(invScale, invScale, 1f);
 
-        SpriteRenderer gunRenderer = gunPivot.GetComponent<SpriteRenderer>()
-            ?? Undo.AddComponent<SpriteRenderer>(gunPivot.gameObject);
+        SpriteRenderer gunRenderer = gunPivot.GetComponent<SpriteRenderer>();
+        if (gunRenderer == null) gunRenderer = Undo.AddComponent<SpriteRenderer>(gunPivot.gameObject);
         gunRenderer.sortingOrder = 6;
 
         Transform muzzle = gunPivot.Find("Muzzle");
@@ -458,22 +459,22 @@ public static class GadgetsSetupEditor
         Sprite gunPulseRechargingSprite = LoadFirstSprite(GunPulseRechargingPath);
         Sprite decoyHandSprite = LoadFirstSprite(DecoyHandPath);
 
-        StandingPlatformGadget platformGadget = holder.GetComponent<StandingPlatformGadget>()
-            ?? Undo.AddComponent<StandingPlatformGadget>(holder.gameObject);
+        StandingPlatformGadget platformGadget = holder.GetComponent<StandingPlatformGadget>();
+        if (platformGadget == null) platformGadget = Undo.AddComponent<StandingPlatformGadget>(holder.gameObject);
         ConfigureGadget(platformGadget, "Standing Platform", gunPlatformSprite, gunPlatformSprite, 0.5f, null);
         SetIntField(platformGadget, "maxActivePlatforms", 2);
         SetObjectField(platformGadget, "projectilePrefab", platformPrefab);
 
-        PulseGunGadget pulseGadget = holder.GetComponent<PulseGunGadget>()
-            ?? Undo.AddComponent<PulseGunGadget>(holder.gameObject);
+        PulseGunGadget pulseGadget = holder.GetComponent<PulseGunGadget>();
+        if (pulseGadget == null) pulseGadget = Undo.AddComponent<PulseGunGadget>(holder.gameObject);
         ConfigureGadget(pulseGadget, "Pulse Gun", gunPulseSprite, gunPulseSprite, 4f,
             AssetDatabase.LoadAssetAtPath<AudioClip>(PulseAudioPath));
         SetObjectField(pulseGadget, "rechargingHandSprite", gunPulseRechargingSprite);
         SetFloatField(pulseGadget, "stunDuration", 3f);
         SetObjectField(pulseGadget, "projectilePrefab", pulsePrefab);
 
-        DecoyGadget decoyGadget = holder.GetComponent<DecoyGadget>()
-            ?? Undo.AddComponent<DecoyGadget>(holder.gameObject);
+        DecoyGadget decoyGadget = holder.GetComponent<DecoyGadget>();
+        if (decoyGadget == null) decoyGadget = Undo.AddComponent<DecoyGadget>(holder.gameObject);
         ConfigureGadget(decoyGadget, "Decoy", decoyHandSprite, decoyHandSprite, 6f,
             AssetDatabase.LoadAssetAtPath<AudioClip>(DecoyAudioPath));
         SetIntField(decoyGadget, "maxActiveDecoys", 1);

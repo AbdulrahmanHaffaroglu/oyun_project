@@ -152,7 +152,8 @@ public class EnemyStunHandler : MonoBehaviour, IStunnable
         GameObject obj = existing != null ? existing.gameObject : new GameObject("StunEffect");
         if (existing == null) obj.transform.SetParent(transform, false);
         obj.transform.localPosition = stunEffectOffset;
-        stunEffectRenderer = obj.GetComponent<SpriteRenderer>() ?? obj.AddComponent<SpriteRenderer>();
+        stunEffectRenderer = obj.GetComponent<SpriteRenderer>();
+        if (stunEffectRenderer == null) stunEffectRenderer = obj.AddComponent<SpriteRenderer>();
         stunEffectRenderer.sprite = stunEffectFrames[0];
         stunEffectRenderer.sortingOrder = 8;
         stunEffectRenderer.enabled = false;

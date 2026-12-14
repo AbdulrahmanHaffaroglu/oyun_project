@@ -43,7 +43,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -57,7 +57,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -81,7 +81,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -109,19 +109,19 @@ TextureImporter:
       name: platform_form_0
       rect:
         serializedVersion: 2
-        x: 27
-        y: 3
-        width: 10
-        height: 10
+        x: 0
+        y: 0
+        width: 64
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c58982c5d553cca20800000000000000
+      spriteID: 2df9a99e6944f434b8ec65bf4814a87c
       internalID: 3083898519936342108
       vertices: []
       indices: 
@@ -131,19 +131,19 @@ TextureImporter:
       name: platform_form_1
       rect:
         serializedVersion: 2
-        x: 79
-        y: 3
-        width: 34
-        height: 10
+        x: 64
+        y: 0
+        width: 64
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: fe3c7d0b1c9e3acc0800000000000000
+      spriteID: 519ba28022bd19343af99114297e2600
       internalID: -3700857450663525393
       vertices: []
       indices: 
@@ -153,19 +153,19 @@ TextureImporter:
       name: platform_form_2
       rect:
         serializedVersion: 2
-        x: 127
-        y: 3
-        width: 65
-        height: 10
+        x: 128
+        y: 0
+        width: 64
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c371ec9d76dd09d60800000000000000
+      spriteID: a009b8721cc2abb46aaf9a46a2e183a6
       internalID: 7895053584886011708
       vertices: []
       indices: 
@@ -175,7 +175,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 9bc691aa19b07964080a6d0458d3bca1
     internalID: 0
     vertices: []
     indices: 

@@ -8,14 +8,29 @@ public class PlayerMovement : MonoBehaviour
     private float jumpingPower = 16f;
     private bool isFacingRight = true;
     private float jumpCooldownTimer;
+    private float coyoteTimer;
+    private float jumpBufferTimer;
+
+    private const float CoyoteDuration = 0.08f;
+    private const float JumpBufferDuration = 0.1f;
 
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private BoxCollider2D boxCollider;
     [SerializeField] private Transform groundCheck;
     [SerializeField] private Animator animator;
 
+    private void Awake()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
+        if (animator == null) animator = GetComponent<Animator>();
+        if (groundCheck == null) groundCheck = transform.Find("Ground Check");
+    }
+
     void Update()
     {
+        if (PauseAndRestartUI.IsMenuOpen) return;
+
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
 
@@ -29,14 +44,33 @@ public class PlayerMovement : MonoBehaviour
         if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) horizontal += 1f;
 
         bool grounded = IsGrounded();
+        if (grounded)
+        {
+            coyoteTimer = CoyoteDuration;
+        }
+        else if (coyoteTimer > 0f)
+        {
+            coyoteTimer -= Time.deltaTime;
+        }
 
         bool jumpPressed = keyboard.spaceKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame;
         bool jumpReleased = keyboard.spaceKey.wasReleasedThisFrame || keyboard.wKey.wasReleasedThisFrame || keyboard.upArrowKey.wasReleasedThisFrame;
 
-        if (jumpPressed && grounded && jumpCooldownTimer <= 0f)
+        if (jumpPressed)
+        {
+            jumpBufferTimer = JumpBufferDuration;
+        }
+        else if (jumpBufferTimer > 0f)
+        {
+            jumpBufferTimer -= Time.deltaTime;
+        }
+
+        if (jumpBufferTimer > 0f && coyoteTimer > 0f && jumpCooldownTimer <= 0f)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpingPower);
             jumpCooldownTimer = 0.15f;
+            coyoteTimer = 0f;
+            jumpBufferTimer = 0f;
         }
 
         if (jumpReleased && rb.linearVelocity.y > 0f)
@@ -44,28 +78,59 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
         }
 
-        animator.SetFloat("Speed", Mathf.Abs(horizontal));
-        animator.SetBool("IsJumping", !grounded);
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", Mathf.Abs(horizontal));
+            animator.SetBool("IsJumping", !grounded);
+        }
 
         Flip();
     }
 
     private void FixedUpdate()
     {
+        if (rb == null) return;
         rb.linearVelocity = new Vector2(horizontal * speed, rb.linearVelocity.y);
     }
 
     private bool IsGrounded()
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(groundCheck.position, 0.15f);
-        for (int i = 0; i < hits.Length; i++)
+        // Scale-independent box check directly under the full width of the player's feet.
+        if (boxCollider != null)
         {
-            if (hits[i] != boxCollider && !hits[i].isTrigger)
+            Bounds b = boxCollider.bounds;
+            Vector2 checkCenter = new Vector2(b.center.x, b.min.y - 0.04f);
+            Vector2 checkSize = new Vector2(Mathf.Max(0.1f, b.size.x * 0.85f), 0.16f);
+            Collider2D[] boxHits = Physics2D.OverlapBoxAll(checkCenter, checkSize, 0f);
+            for (int i = 0; i < boxHits.Length; i++)
             {
-                return true;
+                if (IsValidGroundHit(boxHits[i]))
+                {
+                    return true;
+                }
             }
         }
+
+        if (groundCheck != null)
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(groundCheck.position, 0.15f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (IsValidGroundHit(hits[i]))
+                {
+                    return true;
+                }
+            }
+        }
+
         return false;
+    }
+
+    private bool IsValidGroundHit(Collider2D col)
+    {
+        if (col == null || col == boxCollider || col.isTrigger) return false;
+        if (col.transform.IsChildOf(transform)) return false;
+        return true;
     }
 
     /// <summary>Forces facing direction without desyncing movement flip logic (used by GadgetManager aiming).</summary>

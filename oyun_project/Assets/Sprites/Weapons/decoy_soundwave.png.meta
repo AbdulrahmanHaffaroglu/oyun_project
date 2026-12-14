@@ -43,7 +43,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -57,7 +57,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -81,7 +81,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -109,19 +109,19 @@ TextureImporter:
       name: decoy_soundwave_0
       rect:
         serializedVersion: 2
-        x: 16
-        y: 25
-        width: 17
-        height: 8
+        x: 0
+        y: 0
+        width: 48
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3c1f70d76c4c61eb0800000000000000
+      spriteID: 339bd36bdc12188478c4df8a18405030
       internalID: -4749392400235367997
       vertices: []
       indices: 
@@ -131,19 +131,19 @@ TextureImporter:
       name: decoy_soundwave_1
       rect:
         serializedVersion: 2
-        x: 57
-        y: 27
-        width: 31
-        height: 13
+        x: 48
+        y: 0
+        width: 48
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 479d25c63cbbf5a90800000000000000
+      spriteID: b253286f71d36824b8801e303e1bf9e1
       internalID: -7322928021070751372
       vertices: []
       indices: 
@@ -153,19 +153,19 @@ TextureImporter:
       name: decoy_soundwave_2
       rect:
         serializedVersion: 2
-        x: 99
-        y: 30
-        width: 43
-        height: 17
+        x: 96
+        y: 0
+        width: 48
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: da806a338c3632490800000000000000
+      spriteID: 90d6b9ca6ce2341438d9aa7f7376f45e
       internalID: -7772258820400215891
       vertices: []
       indices: 
@@ -175,7 +175,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 2bafd16c14d39d844b9fce76def3dc21
     internalID: 0
     vertices: []
     indices: 

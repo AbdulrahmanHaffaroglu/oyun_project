@@ -39,6 +39,12 @@ public static class GadgetsSetupEditor
     private const string DecoyActivePath = WeaponsFolder + "/decoy_active.png";
     private const string DecoySoundwavePath = WeaponsFolder + "/decoy_soundwave.png";
 
+    private const string EnemyPrefabFolder = "Assets/Prefabs/Enemies";
+    private const string DestroyedRobotPrefabPath = EnemyPrefabFolder + "/DestroyedRobot.prefab";
+    private const string PatrolRobotPrefabPath = EnemyPrefabFolder + "/PatrolRobot.prefab";
+    private const string BrokenRobotIdleSpritePath = "Assets/XPrime_Assets/Sprites/Enemies/robot_broken_idle.png";
+    private const string BrokenRobotControllerPath = "Assets/XPrime_Assets/Sprites/Enemies/BrokenRobot.controller";
+    private const string RobotControllerPath = "Assets/XPrime_Assets/Sprites/Enemies/Robot.controller";
     private const string RobotWalkSpritePath = "Assets/XPrime_Assets/Sprites/Enemies/robot_walk.png";
     private const string AlertIconSpritePath = "Assets/XPrime_Assets/Sprites/Enemies/alert_icon.png";
 
@@ -125,6 +131,126 @@ public static class GadgetsSetupEditor
             EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
 
         Debug.Log($"[X-Prime] Wired GadgetManager + GunPivot + 3 gadgets across {wiredCount} level scene(s).");
+    }
+
+    [MenuItem("Tools/X-Prime/Create Enemy Prefabs (DestroyedRobot + PatrolRobot)")]
+    public static void CreateEnemyPrefabs()
+    {
+        EnsureFolder("Assets/Prefabs");
+        EnsureFolder(EnemyPrefabFolder);
+
+        CreateRobotEnemyPrefab(
+            "DestroyedRobot",
+            DestroyedRobotPrefabPath,
+            BrokenRobotIdleSpritePath,
+            BrokenRobotControllerPath,
+            new Vector2(-0.01f, 0f),
+            isDestroyed: true);
+
+        CreateRobotEnemyPrefab(
+            "PatrolRobot",
+            PatrolRobotPrefabPath,
+            RobotWalkSpritePath,
+            RobotControllerPath,
+            Vector2.zero,
+            isDestroyed: false);
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("[X-Prime] Created DestroyedRobot.prefab and PatrolRobot.prefab at (10,10,10) scale under Assets/Prefabs/Enemies/.");
+    }
+
+    private static void CreateRobotEnemyPrefab(
+        string name,
+        string prefabPath,
+        string defaultSpritePath,
+        string controllerPath,
+        Vector2 colliderOffset,
+        bool isDestroyed)
+    {
+        GameObject root = new GameObject(name);
+        try
+        {
+            root.tag = "Enemy";
+            root.transform.localScale = new Vector3(10f, 10f, 10f);
+
+            SpriteRenderer sr = root.AddComponent<SpriteRenderer>();
+            sr.sprite = LoadFirstSprite(defaultSpritePath);
+            GadgetUtility.ApplyForegroundSorting(sr, 5);
+
+            Rigidbody2D rb = root.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.gravityScale = 4f;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            BoxCollider2D box = root.AddComponent<BoxCollider2D>();
+            box.offset = colliderOffset;
+            box.size = new Vector2(0.11f, 0.15f);
+
+            Animator anim = root.AddComponent<Animator>();
+            RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+            if (controller != null) anim.runtimeAnimatorController = controller;
+
+            GameObject alertObj = new GameObject("AlertIcon");
+            alertObj.transform.SetParent(root.transform, false);
+            alertObj.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+            alertObj.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
+            SpriteRenderer alertSr = alertObj.AddComponent<SpriteRenderer>();
+            alertSr.sprite = LoadFirstSprite(AlertIconSpritePath);
+            GadgetUtility.ApplyForegroundSorting(alertSr, 7);
+            alertObj.SetActive(false);
+
+            AudioClip alertClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AlertAudioPath);
+
+            EnemyStunHandler stun = root.AddComponent<EnemyStunHandler>();
+            SerializedObject stunSO = new SerializedObject(stun);
+            SetSpriteArray(stunSO.FindProperty("stunEffectFrames"), LoadSortedSprites(StunEffectPath));
+            SerializedProperty hideProp = stunSO.FindProperty("hideWhileStunned");
+            hideProp.ClearArray();
+            hideProp.InsertArrayElementAtIndex(0);
+            hideProp.GetArrayElementAtIndex(0).objectReferenceValue = alertObj;
+            stunSO.FindProperty("stunEffectOffset").vector2Value = new Vector2(0f, 1.0f);
+            stunSO.ApplyModifiedPropertiesWithoutUndo();
+
+            MonoBehaviour ai;
+            if (isDestroyed)
+            {
+                DestroyedRobotAI destroyedAI = root.AddComponent<DestroyedRobotAI>();
+                SerializedObject aiSO = new SerializedObject(destroyedAI);
+                aiSO.FindProperty("alertIcon").objectReferenceValue = alertObj;
+                if (alertClip != null) aiSO.FindProperty("alertSound").objectReferenceValue = alertClip;
+                aiSO.ApplyModifiedPropertiesWithoutUndo();
+                ai = destroyedAI;
+            }
+            else
+            {
+                PatrolRobotAI patrolAI = root.AddComponent<PatrolRobotAI>();
+                SerializedObject aiSO = new SerializedObject(patrolAI);
+                aiSO.FindProperty("alertIcon").objectReferenceValue = alertObj;
+                if (alertClip != null) aiSO.FindProperty("alertSound").objectReferenceValue = alertClip;
+                aiSO.ApplyModifiedPropertiesWithoutUndo();
+                ai = patrolAI;
+            }
+
+            NoiseInvestigator investigator = root.AddComponent<NoiseInvestigator>();
+            SerializedObject invSO = new SerializedObject(investigator);
+            SerializedProperty patrolProp = invSO.FindProperty("patrolBehaviours");
+            patrolProp.ClearArray();
+            patrolProp.InsertArrayElementAtIndex(0);
+            patrolProp.GetArrayElementAtIndex(0).objectReferenceValue = ai;
+            invSO.FindProperty("investigateSpeed").floatValue = isDestroyed ? 1.8f : 3.2f;
+            invSO.FindProperty("investigateIndicator").objectReferenceValue = alertObj;
+            if (alertClip != null) invSO.FindProperty("alertSound").objectReferenceValue = alertClip;
+            invSO.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
     }
 
     private static void ConfigureSingleSprite(string assetPath, SpriteAlignment alignment, Vector2 pivot)

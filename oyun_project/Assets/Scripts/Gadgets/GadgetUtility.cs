@@ -3,8 +3,19 @@ using UnityEngine;
 /// <summary>Shared helpers for gadgets: runtime placeholder sprites and target classification.</summary>
 public static class GadgetUtility
 {
+    public const string ForegroundSortingLayer = "foreground";
+
     private static Sprite square;
     private static Sprite circle;
+
+    /// <summary>Assigns the foreground sorting layer so spawned visuals render in front of tiles/backgrounds.</summary>
+    public static void ApplyForegroundSorting(Renderer renderer, int sortingOrder)
+    {
+        if (renderer == null) return;
+        if (SortingLayer.NameToID(ForegroundSortingLayer) != 0)
+            renderer.sortingLayerName = ForegroundSortingLayer;
+        renderer.sortingOrder = sortingOrder;
+    }
 
     /// <summary>White 1x1-unit square sprite, tint via SpriteRenderer.color.</summary>
     public static Sprite Square => square != null ? square : (square = BuildSprite(false));

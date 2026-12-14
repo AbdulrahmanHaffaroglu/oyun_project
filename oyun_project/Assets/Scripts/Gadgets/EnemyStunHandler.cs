@@ -155,7 +155,7 @@ public class EnemyStunHandler : MonoBehaviour, IStunnable
         stunEffectRenderer = obj.GetComponent<SpriteRenderer>();
         if (stunEffectRenderer == null) stunEffectRenderer = obj.AddComponent<SpriteRenderer>();
         stunEffectRenderer.sprite = stunEffectFrames[0];
-        stunEffectRenderer.sortingOrder = 8;
+        GadgetUtility.ApplyForegroundSorting(stunEffectRenderer, 8);
         stunEffectRenderer.enabled = false;
     }
 

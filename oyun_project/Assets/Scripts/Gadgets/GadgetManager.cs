@@ -53,6 +53,8 @@ public class GadgetManager : MonoBehaviour
         playerMovement = GetComponent<PlayerMovement>();
         if (gunRenderer == null && aimPivot != null)
             gunRenderer = aimPivot.GetComponentInChildren<SpriteRenderer>(true);
+        if (gunRenderer != null && gunRenderer.sortingLayerID == 0)
+            GadgetUtility.ApplyForegroundSorting(gunRenderer, Mathf.Max(gunRenderer.sortingOrder, 6));
 
         if (autoCollectChildren)
         {

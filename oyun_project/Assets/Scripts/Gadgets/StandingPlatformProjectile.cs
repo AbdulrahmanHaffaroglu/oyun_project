@@ -246,7 +246,7 @@ public class StandingPlatformProjectile : MonoBehaviour
             if (body == null) body = gameObject.AddComponent<SpriteRenderer>();
         }
         if (!HasSprites && body.sprite == null) body.sprite = GadgetUtility.Square;
-        body.sortingOrder = 6;
+        GadgetUtility.ApplyForegroundSorting(body, 6);
 
         if (!HasSprites)
         {
@@ -258,7 +258,7 @@ public class StandingPlatformProjectile : MonoBehaviour
             }
             if (glow.sprite == null) glow.sprite = GadgetUtility.Square;
             glow.drawMode = SpriteDrawMode.Sliced;
-            glow.sortingOrder = 5;
+            GadgetUtility.ApplyForegroundSorting(glow, 5);
             glow.color = glowColor;
         }
     }

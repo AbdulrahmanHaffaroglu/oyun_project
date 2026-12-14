@@ -231,7 +231,7 @@ public static class GadgetsSetupEditor
             body.sprite = bulletSprites.Length > 0 ? bulletSprites[0] : activeSpr;
             body.color = Color.white;
             body.drawMode = SpriteDrawMode.Simple;
-            body.sortingOrder = 6;
+            GadgetUtility.ApplyForegroundSorting(body, 6);
 
             Rigidbody2D rb = root.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
@@ -276,7 +276,7 @@ public static class GadgetsSetupEditor
             SpriteRenderer body = root.AddComponent<SpriteRenderer>();
             body.sprite = boltSprites.Length > 0 ? boltSprites[0] : null;
             body.color = Color.white;
-            body.sortingOrder = 7;
+            GadgetUtility.ApplyForegroundSorting(body, 7);
 
             Rigidbody2D rb = root.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
@@ -316,7 +316,7 @@ public static class GadgetsSetupEditor
             SpriteRenderer body = root.AddComponent<SpriteRenderer>();
             body.sprite = thrownSprites.Length > 0 ? thrownSprites[0] : LoadFirstSprite(DecoyHandPath);
             body.color = Color.white;
-            body.sortingOrder = 6;
+            GadgetUtility.ApplyForegroundSorting(body, 6);
 
             Rigidbody2D rb = root.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Dynamic;
@@ -355,7 +355,7 @@ public static class GadgetsSetupEditor
 
             SpriteRenderer sr = root.AddComponent<SpriteRenderer>();
             sr.sprite = LoadFirstSprite(RobotWalkSpritePath);
-            sr.sortingOrder = 5;
+            GadgetUtility.ApplyForegroundSorting(sr, 5);
 
             Rigidbody2D rb = root.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Dynamic;
@@ -369,7 +369,7 @@ public static class GadgetsSetupEditor
             alertObj.transform.localPosition = new Vector3(0f, 1.0f, 0f);
             SpriteRenderer alertSr = alertObj.AddComponent<SpriteRenderer>();
             alertSr.sprite = LoadFirstSprite(AlertIconSpritePath);
-            alertSr.sortingOrder = 7;
+            GadgetUtility.ApplyForegroundSorting(alertSr, 7);
             alertObj.SetActive(false);
 
             EnemyStunHandler stun = root.AddComponent<EnemyStunHandler>();
@@ -433,7 +433,7 @@ public static class GadgetsSetupEditor
 
         SpriteRenderer gunRenderer = gunPivot.GetComponent<SpriteRenderer>();
         if (gunRenderer == null) gunRenderer = Undo.AddComponent<SpriteRenderer>(gunPivot.gameObject);
-        gunRenderer.sortingOrder = 6;
+        GadgetUtility.ApplyForegroundSorting(gunRenderer, 6);
 
         Transform muzzle = gunPivot.Find("Muzzle");
         if (muzzle == null)

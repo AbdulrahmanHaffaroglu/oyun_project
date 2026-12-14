@@ -75,7 +75,7 @@ public class DecoyDevice : MonoBehaviour
 
         if (body == null) body = GetComponent<SpriteRenderer>();
         if (body == null) body = gameObject.AddComponent<SpriteRenderer>();
-        body.sortingOrder = 6;
+        GadgetUtility.ApplyForegroundSorting(body, 6);
 
         if (HasRealSprites)
         {
@@ -190,7 +190,7 @@ public class DecoyDevice : MonoBehaviour
             swObj.transform.localPosition = Vector3.zero;
             soundwaveRenderer = swObj.GetComponent<SpriteRenderer>();
             if (soundwaveRenderer == null) soundwaveRenderer = swObj.AddComponent<SpriteRenderer>();
-            soundwaveRenderer.sortingOrder = 7;
+            GadgetUtility.ApplyForegroundSorting(soundwaveRenderer, 7);
         }
 
         soundwaveRenderer.enabled = true;
@@ -215,7 +215,7 @@ public class DecoyDevice : MonoBehaviour
         lr.useWorldSpace = true;
         lr.positionCount = segments;
         lr.widthMultiplier = 0.08f;
-        lr.sortingOrder = 5;
+        GadgetUtility.ApplyForegroundSorting(lr, 5);
         if (ringMaterial == null) ringMaterial = new Material(Shader.Find("Sprites/Default"));
         lr.material = ringMaterial;
 

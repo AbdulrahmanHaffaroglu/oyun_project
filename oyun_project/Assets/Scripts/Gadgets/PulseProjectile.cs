@@ -52,7 +52,7 @@ public class PulseProjectile : MonoBehaviour
 
         if (body == null) body = GetComponent<SpriteRenderer>();
         if (body == null) body = gameObject.AddComponent<SpriteRenderer>();
-        body.sortingOrder = 7;
+        GadgetUtility.ApplyForegroundSorting(body, 7);
 
         if (HasBoltSprites)
         {
@@ -76,7 +76,7 @@ public class PulseProjectile : MonoBehaviour
             trail.material = new Material(Shader.Find("Sprites/Default"));
             trail.startColor = pulseColor;
             trail.endColor = new Color(pulseColor.r, pulseColor.g, pulseColor.b, 0f);
-            trail.sortingOrder = 6;
+            GadgetUtility.ApplyForegroundSorting(trail, 6);
         }
     }
 

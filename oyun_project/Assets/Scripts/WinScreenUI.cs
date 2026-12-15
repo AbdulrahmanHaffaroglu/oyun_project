@@ -16,6 +16,8 @@ public class WinScreenUI : MonoBehaviour
 
     private void Awake()
     {
+        SettingsUI.ApplyAudioSettings();
+
         if (playAgainButton != null)
             playAgainButton.onClick.AddListener(OnPlayAgainClicked);
 
@@ -41,7 +43,6 @@ public class WinScreenUI : MonoBehaviour
 
     private void PlayClick()
     {
-        if (sfxSource != null && clickClip != null)
-            sfxSource.PlayOneShot(clickClip);
+        SettingsUI.PlaySFX(clickClip, sfxSource != null ? sfxSource.volume : 0.7f);
     }
 }

@@ -154,7 +154,7 @@ public class StandingPlatformProjectile : MonoBehaviour
             foreach (Collider2D c in player.GetComponentsInChildren<Collider2D>(true))
                 Physics2D.IgnoreCollision(box, c, false);
 
-        if (deploySound != null) AudioSource.PlayClipAtPoint(deploySound, transform.position, 0.7f);
+        SettingsUI.PlaySFX(deploySound, 0.7f);
     }
 
     /// <summary>Remove immediately (replaced by a newer platform, or hit a wall).</summary>
@@ -162,7 +162,7 @@ public class StandingPlatformProjectile : MonoBehaviour
     {
         if (CurrentState == State.Dead) return;
         CurrentState = State.Dead;
-        if (playSound && dissipateSound != null) AudioSource.PlayClipAtPoint(dissipateSound, transform.position, 0.6f);
+        if (playSound) SettingsUI.PlaySFX(dissipateSound, 0.6f);
         Removed?.Invoke(this);
         Destroy(gameObject);
     }

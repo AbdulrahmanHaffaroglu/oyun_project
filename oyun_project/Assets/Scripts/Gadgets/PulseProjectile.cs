@@ -153,7 +153,7 @@ public class PulseProjectile : MonoBehaviour
     {
         spent = true;
         if (impactPrefab != null) Instantiate(impactPrefab, point, Quaternion.identity);
-        if (impactSound != null) AudioSource.PlayClipAtPoint(impactSound, point, 0.7f);
+        SettingsUI.PlaySFX(impactSound, 0.7f);
         Destroy(gameObject);
     }
 

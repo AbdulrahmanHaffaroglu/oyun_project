@@ -83,7 +83,7 @@ public abstract class Gadget : MonoBehaviour
             nextFireTime = Time.time + burstShotDelay;
         }
 
-        if (fireSound != null) AudioSource.PlayClipAtPoint(fireSound, MuzzlePosition, fireVolume);
+        SettingsUI.PlaySFX(fireSound, fireVolume);
         onFired?.Invoke();
     }
 

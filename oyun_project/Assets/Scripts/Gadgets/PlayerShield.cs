@@ -74,6 +74,38 @@ public class PlayerShield : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// Activates a temporary 360-degree orbiting shield around the carrier for <paramref name="durationSeconds"/>.
+    /// Leaves any active permanent gadget shield intact; refreshes an existing temporary shield.
+    /// </summary>
+    public static PlayerShield ActivateTemporary(Transform carrier, float durationSeconds)
+    {
+        if (carrier == null || durationSeconds <= 0f) return null;
+
+        PlayerMovement pm = carrier.GetComponentInParent<PlayerMovement>();
+        Transform root = pm != null ? pm.transform : carrier;
+
+        if (activeShields.TryGetValue(root, out PlayerShield existing) && existing != null && !existing.isBroken)
+        {
+            if (existing.duration > 0f)
+            {
+                existing.remainingHits = existing.maxHits;
+                existing.activatedAt = Time.time;
+                existing.duration = Mathf.Max(existing.duration, durationSeconds);
+                existing.UpdateOrbitingShields(true);
+            }
+            return existing;
+        }
+
+        GameObject go = new GameObject("PlayerShield (Checkpoint)");
+        go.transform.position = root.position;
+        go.AddComponent<CircleCollider2D>();
+        PlayerShield shield = go.AddComponent<PlayerShield>();
+        shield.duration = durationSeconds;
+        shield.Bind(root);
+        return shield;
+    }
+
     private void Awake()
     {
         circle = GetComponent<CircleCollider2D>();
@@ -120,8 +152,7 @@ public class PlayerShield : MonoBehaviour
         invulnerableUntil = Time.time + hitCooldown;
         flashUntil = Time.time + 0.14f;
 
-        if (hitSound != null)
-            AudioSource.PlayClipAtPoint(hitSound, transform.position, audioVolume);
+        SettingsUI.PlaySFX(hitSound, audioVolume);
 
         onHitAbsorbed?.Invoke();
 
@@ -137,8 +168,7 @@ public class PlayerShield : MonoBehaviour
         if (owner != null && activeShields.TryGetValue(owner, out PlayerShield registered) && registered == this)
             activeShields.Remove(owner);
 
-        if (breakSound != null)
-            AudioSource.PlayClipAtPoint(breakSound, transform.position, audioVolume);
+        SettingsUI.PlaySFX(breakSound, audioVolume);
 
         onShieldBroken?.Invoke();
         Broken?.Invoke(this);

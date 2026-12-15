@@ -42,6 +42,7 @@ public class PauseAndRestartUI : MonoBehaviour
     {
         EnsureEventSystem();
         Time.timeScale = 1f;
+        SettingsUI.ApplyAudioSettings();
         IsMenuOpen = false;
 
         if (pausePanel != null) pausePanel.SetActive(false);
@@ -266,8 +267,7 @@ public class PauseAndRestartUI : MonoBehaviour
 
     private void PlayClick()
     {
-        if (sfxSource != null && clickClip != null)
-            sfxSource.PlayOneShot(clickClip);
+        SettingsUI.PlaySFX(clickClip, sfxSource != null ? sfxSource.volume : 0.7f);
     }
 
     private static void EnsureEventSystem()

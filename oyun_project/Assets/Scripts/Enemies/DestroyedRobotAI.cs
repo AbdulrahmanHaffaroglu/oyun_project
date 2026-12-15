@@ -182,8 +182,7 @@ public class DestroyedRobotAI : MonoBehaviour
         if (alertIcon != null)
             alertIcon.SetActive(true);
 
-        if (alertSound != null)
-            AudioSource.PlayClipAtPoint(alertSound, transform.position, 0.7f);
+        SettingsUI.PlaySFX(alertSound, 0.7f);
     }
 
     private void StopChasing()

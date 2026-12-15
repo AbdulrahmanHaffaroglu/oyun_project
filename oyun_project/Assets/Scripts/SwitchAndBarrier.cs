@@ -55,8 +55,7 @@ public class SwitchAndBarrier : MonoBehaviour
         isActivated = !isActivated;
         ApplyState();
 
-        if (switchSound != null)
-            AudioSource.PlayClipAtPoint(switchSound, transform.position);
+        SettingsUI.PlaySFX(switchSound);
     }
 
     private void ApplyState()

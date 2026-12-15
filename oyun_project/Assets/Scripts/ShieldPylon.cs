@@ -33,8 +33,7 @@ public class ShieldPylon : MonoBehaviour, IStunnable
 
         ApplyVisuals();
 
-        if (overloadSound != null)
-            AudioSource.PlayClipAtPoint(overloadSound, transform.position);
+        SettingsUI.PlaySFX(overloadSound);
 
         if (bossController != null)
             bossController.OnPylonOverloaded(this);

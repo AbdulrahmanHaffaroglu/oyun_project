@@ -10,6 +10,8 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private TMP_Text inventionNameText;
     [SerializeField] private Sprite emptySlotSprite;
     [SerializeField] private Sprite activeSlotSprite;
+    [SerializeField, Min(120f)] private float minInventionCardWidth = 260f;
+    [SerializeField, Min(8f)] private float inventionCardRightPadding = 24f;
 
     [Header("Researcher Thoughts")]
     [SerializeField] private GameObject thoughtPanel;
@@ -25,6 +27,8 @@ public class GameHUD : MonoBehaviour
     private string currentZoneThought = "";
     private float hideTimer;
     private GameObject controlsOverlay;
+    private RectTransform inventionCardRect;
+    private TMP_Text inventionHeaderText;
 
     private void Awake()
     {
@@ -68,6 +72,8 @@ public class GameHUD : MonoBehaviour
 
         if (slotFrameImage != null && activeSlotSprite != null)
             slotFrameImage.sprite = icon != null ? activeSlotSprite : emptySlotSprite;
+
+        FitInventionCardToText();
     }
 
     public void ClearActiveInvention()
@@ -83,6 +89,48 @@ public class GameHUD : MonoBehaviour
 
         if (slotFrameImage != null && emptySlotSprite != null)
             slotFrameImage.sprite = emptySlotSprite;
+
+        FitInventionCardToText();
+    }
+
+    private void FitInventionCardToText()
+    {
+        if (inventionNameText == null) return;
+
+        if (inventionCardRect == null)
+            inventionCardRect = inventionNameText.transform.parent as RectTransform;
+        if (inventionCardRect == null) return;
+
+        if (inventionHeaderText == null)
+        {
+            TMP_Text[] texts = inventionCardRect.GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                if (texts[i] != null && texts[i] != inventionNameText)
+                {
+                    inventionHeaderText = texts[i];
+                    break;
+                }
+            }
+        }
+
+        inventionNameText.textWrappingMode = TextWrappingModes.NoWrap;
+        float nameWidth = inventionNameText.GetPreferredValues(inventionNameText.text).x;
+
+        float headerWidth = 0f;
+        if (inventionHeaderText != null)
+        {
+            inventionHeaderText.textWrappingMode = TextWrappingModes.NoWrap;
+            headerWidth = inventionHeaderText.GetPreferredValues(inventionHeaderText.text).x;
+        }
+
+        float leftInset = inventionNameText.rectTransform.offsetMin.x;
+        if (leftInset <= 0f) leftInset = 98f;
+
+        float targetWidth = Mathf.Max(
+            minInventionCardWidth,
+            Mathf.Ceil(leftInset + Mathf.Max(nameWidth, headerWidth) + inventionCardRightPadding));
+        inventionCardRect.sizeDelta = new Vector2(targetWidth, inventionCardRect.sizeDelta.y);
     }
 
     public void SetZoneThought(string message)

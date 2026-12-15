@@ -151,7 +151,7 @@ public class XPrimeBossController : MonoBehaviour
         laserPivot.localRotation = Quaternion.Euler(0f, 0f, fromAngle);
 
         if (laserWarningObject != null) laserWarningObject.SetActive(true);
-        if (warningSound != null) AudioSource.PlayClipAtPoint(warningSound, transform.position, 0.7f);
+        SettingsUI.PlaySFX(warningSound, 0.7f);
 
         float warnTimer = 0f;
         while (!isShutdown && warnTimer < warningDuration)
@@ -168,7 +168,7 @@ public class XPrimeBossController : MonoBehaviour
             UpdateLaserLength(laserBeamObject);
             laserBeamObject.SetActive(true);
         }
-        if (laserFireSound != null) AudioSource.PlayClipAtPoint(laserFireSound, transform.position, 0.7f);
+        SettingsUI.PlaySFX(laserFireSound, 0.7f);
 
         float speedMultiplier = 1f + overloadedCount * 0.25f;
         float sweepSpeed = baseSweepSpeed * speedMultiplier;

@@ -51,8 +51,7 @@ public class ShutdownTerminal : MonoBehaviour
         if (terminalIndicator != null)
             terminalIndicator.color = shutdownSafeColor;
 
-        if (shutdownSound != null)
-            AudioSource.PlayClipAtPoint(shutdownSound, transform.position);
+        SettingsUI.PlaySFX(shutdownSound);
 
         if (!string.IsNullOrEmpty(winSceneName))
         {

@@ -120,8 +120,7 @@ public class FloorPopupTurretAI : MonoBehaviour
         // 2. Warning beep + aim line
         currentState = State.Warning;
         SetSprite(warnDomeSprite);
-        if (warningBeepSound != null)
-            AudioSource.PlayClipAtPoint(warningBeepSound, transform.position, 0.85f);
+        SettingsUI.PlaySFX(warningBeepSound, 0.85f);
 
         float elapsed = 0f;
         Vector2 fireDir = facingRight ? Vector2.right : Vector2.left;
@@ -157,8 +156,7 @@ public class FloorPopupTurretAI : MonoBehaviour
                 if (toPlayer.sqrMagnitude > 0.001f) fireDir = toPlayer.normalized;
             }
 
-            if (shootSound != null)
-                AudioSource.PlayClipAtPoint(shootSound, transform.position, 0.9f);
+            SettingsUI.PlaySFX(shootSound, 0.9f);
 
             EnemyProjectile.Spawn(projectilePrefab, bulletSprite, muzzle, fireDir, bulletSpeed, transform);
 

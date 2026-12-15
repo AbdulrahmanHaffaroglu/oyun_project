@@ -61,6 +61,7 @@ public class DecoyDevice : MonoBehaviour
     public bool IsActive => activated && Time.time < expiresAt;
     public float NoiseRadius => noiseRadius;
     public float GravityScale => gravityScale;
+    public float Radius => radius;
 
     private void Awake()
     {
@@ -186,7 +187,7 @@ public class DecoyDevice : MonoBehaviour
 
     private void EmitPulse()
     {
-        if (pulseSound != null) AudioSource.PlayClipAtPoint(pulseSound, transform.position, pulseVolume);
+        SettingsUI.PlaySFX(pulseSound, pulseVolume);
 
         if (soundwaveFrames != null && soundwaveFrames.Length > 0)
         {

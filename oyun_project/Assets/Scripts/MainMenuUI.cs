@@ -136,7 +136,6 @@ public class MainMenuUI : MonoBehaviour
 
     private void PlayClickSound()
     {
-        if (sfxSource != null && clickClip != null)
-            sfxSource.PlayOneShot(clickClip);
+        SettingsUI.PlaySFX(clickClip, sfxSource != null ? sfxSource.volume : 0.7f);
     }
 }

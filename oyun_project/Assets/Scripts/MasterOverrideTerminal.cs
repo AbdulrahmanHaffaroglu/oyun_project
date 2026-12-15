@@ -46,8 +46,7 @@ public class MasterOverrideTerminal : MonoBehaviour
         isUnlocked = true;
         ApplyVisuals();
 
-        if (unlockSound != null)
-            AudioSource.PlayClipAtPoint(unlockSound, transform.position);
+        SettingsUI.PlaySFX(unlockSound);
     }
 
     public void TryActivate()
@@ -67,8 +66,7 @@ public class MasterOverrideTerminal : MonoBehaviour
         if (bossController != null)
             bossController.ShutdownBoss();
 
-        if (shutdownSound != null)
-            AudioSource.PlayClipAtPoint(shutdownSound, transform.position);
+        SettingsUI.PlaySFX(shutdownSound);
 
         SaveSystem.ClearSave();
 

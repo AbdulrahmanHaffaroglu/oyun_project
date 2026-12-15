@@ -89,8 +89,7 @@ public class ChargeBox : MonoBehaviour
             player.SendMessage("RechargeFull", SendMessageOptions.DontRequireReceiver);
         }
 
-        if (chargeSound != null)
-            AudioSource.PlayClipAtPoint(chargeSound, transform.position, 0.85f);
+        SettingsUI.PlaySFX(chargeSound, 0.85f);
 
         GameHUD hud = FindFirstObjectByType<GameHUD>();
         if (hud != null && !string.IsNullOrEmpty(hudMessage))

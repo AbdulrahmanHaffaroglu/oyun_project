@@ -146,8 +146,7 @@ public class CeilingSwivelTurretAI : MonoBehaviour
     {
         isFiringSequence = true;
         SetHeadSprite(headWarnSprite);
-        if (warningBeepSound != null)
-            AudioSource.PlayClipAtPoint(warningBeepSound, transform.position, 0.85f);
+        SettingsUI.PlaySFX(warningBeepSound, 0.85f);
 
         float elapsed = 0f;
         while (elapsed < warningDuration)
@@ -190,8 +189,7 @@ public class CeilingSwivelTurretAI : MonoBehaviour
 
         // Fire twin barrels!
         SetHeadSprite(headShootSprite);
-        if (shootSound != null)
-            AudioSource.PlayClipAtPoint(shootSound, transform.position, 0.9f);
+        SettingsUI.PlaySFX(shootSound, 0.9f);
 
         Vector2 fireOrigin = GetPivotWorldPos();
         Vector2 fireDir = AngleToDownwardDirection(currentAngle);

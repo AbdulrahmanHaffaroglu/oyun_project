@@ -239,8 +239,7 @@ public class RoboDogAI : MonoBehaviour
         if (spriteRenderer != null)
             spriteRenderer.color = chaseTint;
 
-        if (alertSound != null)
-            AudioSource.PlayClipAtPoint(alertSound, transform.position, 0.9f);
+        SettingsUI.PlaySFX(alertSound, 0.9f);
     }
 
     private void StopChasing()

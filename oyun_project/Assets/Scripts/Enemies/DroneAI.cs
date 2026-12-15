@@ -216,8 +216,7 @@ public class DroneAI : MonoBehaviour
         if (alertIcon != null) alertIcon.SetActive(true);
         if (warningShootSprite != null && spriteRenderer != null)
             spriteRenderer.sprite = warningShootSprite;
-        if (warningSound != null)
-            AudioSource.PlayClipAtPoint(warningSound, transform.position, 0.85f);
+        SettingsUI.PlaySFX(warningSound, 0.85f);
 
         float elapsed = 0f;
         Vector2 aimDir = Vector2.down;
@@ -256,8 +255,7 @@ public class DroneAI : MonoBehaviour
             }
 
             UpdateAimBeam(muzzlePos, aimDir, laserFireColor, true);
-            if (shootSound != null)
-                AudioSource.PlayClipAtPoint(shootSound, transform.position, 0.9f);
+            SettingsUI.PlaySFX(shootSound, 0.9f);
 
             EnemyProjectile.Spawn(projectilePrefab, bulletSprite, muzzlePos, aimDir, bulletSpeed, transform);
 

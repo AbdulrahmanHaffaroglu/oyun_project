@@ -64,8 +64,7 @@ public class WeaponPickup : MonoBehaviour
             player.SendMessage("UnlockGadget", weaponName, SendMessageOptions.DontRequireReceiver);
         }
 
-        if (pickupSound != null)
-            AudioSource.PlayClipAtPoint(pickupSound, transform.position, 0.9f);
+        SettingsUI.PlaySFX(pickupSound, 0.9f);
 
         GameHUD hud = FindFirstObjectByType<GameHUD>();
         if (hud != null)

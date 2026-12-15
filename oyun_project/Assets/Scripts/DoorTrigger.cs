@@ -76,8 +76,7 @@ public class DoorTrigger : MonoBehaviour
         if (hasTriggered || isLocked || string.IsNullOrEmpty(nextSceneName)) return;
         hasTriggered = true;
 
-        if (openSound != null)
-            AudioSource.PlayClipAtPoint(openSound, transform.position);
+        SettingsUI.PlaySFX(openSound);
 
         SaveSystem.SaveProgress(nextSceneName, doorId);
         SaveSystem.LoadScene(nextSceneName);

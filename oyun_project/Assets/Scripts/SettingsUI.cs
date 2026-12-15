@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SettingsUI : MonoBehaviour
@@ -11,6 +12,7 @@ public class SettingsUI : MonoBehaviour
     private const string ShowControlsKey = "XPrime_ShowControls";
 
     private static SettingsUI activeInstance;
+    private static AudioSource sharedSfxSource;
 
     private GameObject modalRoot;
     private Slider volumeSlider;
@@ -48,6 +50,8 @@ public class SettingsUI : MonoBehaviour
         }
     }
 
+    public static float EffectiveVolume => IsMuted ? 0f : MasterVolume * MasterVolume;
+
     public static bool ShowControlsHUD
     {
         get => PlayerPrefs.GetInt(ShowControlsKey, 0) == 1;
@@ -62,12 +66,56 @@ public class SettingsUI : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void InitOnLoad()
     {
+        sharedSfxSource = null;
+        closedOnFrame = -1;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        ApplyAudioSettings();
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
         ApplyAudioSettings();
     }
 
     public static void ApplyAudioSettings()
     {
-        AudioListener.volume = IsMuted ? 0f : MasterVolume;
+        AudioListener.volume = EffectiveVolume;
+
+        AudioSource[] sources = FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < sources.Length; i++)
+        {
+            if (sources[i] != null)
+                sources[i].ignoreListenerVolume = false;
+        }
+    }
+
+    public static void PlaySFX(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null) return;
+
+        float effective = EffectiveVolume;
+        AudioListener.volume = effective;
+        if (effective <= 0.0001f) return;
+
+        AudioSource src = EnsureSfxSource();
+        src.PlayOneShot(clip, Mathf.Clamp01(volume));
+    }
+
+    private static AudioSource EnsureSfxSource()
+    {
+        if (sharedSfxSource == null)
+        {
+            GameObject go = new GameObject("XPrime_MasterSFX");
+            DontDestroyOnLoad(go);
+            sharedSfxSource = go.AddComponent<AudioSource>();
+            sharedSfxSource.playOnAwake = false;
+            sharedSfxSource.spatialBlend = 0f;
+            sharedSfxSource.volume = 1f;
+            sharedSfxSource.ignoreListenerVolume = false;
+            sharedSfxSource.ignoreListenerPause = false;
+        }
+        return sharedSfxSource;
     }
 
     public static void Open(Canvas parentCanvas, Action onClose = null, Action playClick = null)
@@ -238,8 +286,8 @@ public class SettingsUI : MonoBehaviour
 
     private void OnMuteClicked()
     {
-        playClickCallback?.Invoke();
         IsMuted = !IsMuted;
+        playClickCallback?.Invoke();
         RefreshVisuals();
     }
 

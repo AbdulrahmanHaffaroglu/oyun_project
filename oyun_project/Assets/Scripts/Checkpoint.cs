@@ -13,6 +13,11 @@ public class Checkpoint : MonoBehaviour
     [SerializeField] private bool rechargeEnergy = true;
     [SerializeField] private float rechargeCooldown = 2f;
 
+    [Header("Checkpoint Shield")]
+    [SerializeField, Min(0f)] private float shieldDuration = 3f;
+    [SerializeField] private bool activateShieldOnTouch = true;
+    [SerializeField] private bool activateShieldOnRespawn = true;
+
     [Header("Feedback (Optional)")]
     [SerializeField] private AudioClip saveSound;
     [SerializeField] private string hudMessage = "Checkpoint saved & energy recharged!";
@@ -45,7 +50,9 @@ public class Checkpoint : MonoBehaviour
             if (lastAppliedFrame != Time.frameCount)
             {
                 lastAppliedFrame = Time.frameCount;
-                MovePlayerTo(savedPos);
+                Transform respawnedPlayer = MovePlayerTo(savedPos);
+                if (activateShieldOnRespawn && respawnedPlayer != null)
+                    ActivateShieldFor(respawnedPlayer);
             }
         }
     }
@@ -91,10 +98,13 @@ public class Checkpoint : MonoBehaviour
         SaveSystem.SaveCheckpoint(sceneName, GetRespawnPosition());
 
         if (player != null)
+        {
             TryRechargePlayer(player, false);
+            if (activateShieldOnTouch)
+                ActivateShieldFor(player.transform);
+        }
 
-        if (saveSound != null)
-            AudioSource.PlayClipAtPoint(saveSound, transform.position, 0.85f);
+        SettingsUI.PlaySFX(saveSound, 0.85f);
 
         GameHUD hud = FindFirstObjectByType<GameHUD>();
         if (hud != null && !string.IsNullOrEmpty(hudMessage))
@@ -121,13 +131,18 @@ public class Checkpoint : MonoBehaviour
 
         if (showFeedback)
         {
-            if (saveSound != null)
-                AudioSource.PlayClipAtPoint(saveSound, transform.position, 0.65f);
+            SettingsUI.PlaySFX(saveSound, 0.65f);
 
             GameHUD hud = FindFirstObjectByType<GameHUD>();
             if (hud != null && !string.IsNullOrEmpty(rechargeMessage))
                 hud.ShowThought(rechargeMessage);
         }
+    }
+
+    private void ActivateShieldFor(Transform playerTransform)
+    {
+        if (shieldDuration <= 0f || playerTransform == null) return;
+        PlayerShield.ActivateTemporary(playerTransform, shieldDuration);
     }
 
     private static bool IsPlayer(Collider2D other)
@@ -152,12 +167,13 @@ public class Checkpoint : MonoBehaviour
         beaconRenderer.color = Color.white;
     }
 
-    private static void MovePlayerTo(Vector3 respawnPos)
+    private static Transform MovePlayerTo(Vector3 respawnPos)
     {
         PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
-        if (player == null) return;
+        if (player == null) return null;
 
         player.transform.position = new Vector3(respawnPos.x, respawnPos.y, player.transform.position.z);
+        Physics2D.SyncTransforms();
 
         Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
         if (rb != null)
@@ -166,5 +182,7 @@ public class Checkpoint : MonoBehaviour
         Camera cam = Camera.main;
         if (cam != null)
             cam.transform.position = new Vector3(respawnPos.x, respawnPos.y, cam.transform.position.z);
+
+        return player.transform;
     }
 }

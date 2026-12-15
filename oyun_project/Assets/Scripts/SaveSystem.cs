@@ -96,13 +96,7 @@ public static class SaveSystem
 
         if (cachedLoseClip == null) return;
 
-        GameObject go = new GameObject("LoseSoundPlayer");
-        Object.DontDestroyOnLoad(go);
-        AudioSource src = go.AddComponent<AudioSource>();
-        src.spatialBlend = 0f;
-        src.playOnAwake = false;
-        src.PlayOneShot(cachedLoseClip, volume);
-        Object.Destroy(go, cachedLoseClip.length + 0.1f);
+        SettingsUI.PlaySFX(cachedLoseClip, volume);
 
         lastLoseSoundTime = Time.unscaledTime;
     }

@@ -221,8 +221,7 @@ public class PatrolRobotAI : MonoBehaviour
         if (spriteRenderer != null)
             spriteRenderer.color = chaseTint;
 
-        if (alertSound != null)
-            AudioSource.PlayClipAtPoint(alertSound, transform.position, 0.8f);
+        SettingsUI.PlaySFX(alertSound, 0.8f);
     }
 
     private void StopChasing()

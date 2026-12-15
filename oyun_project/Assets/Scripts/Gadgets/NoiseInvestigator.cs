@@ -48,7 +48,7 @@ public class NoiseInvestigator : MonoBehaviour, IHearNoise
         investigating = true;
         SetPatrol(false);
         if (investigateIndicator != null) investigateIndicator.SetActive(true);
-        if (alertSound != null) AudioSource.PlayClipAtPoint(alertSound, transform.position, 0.6f);
+        SettingsUI.PlaySFX(alertSound, 0.6f);
     }
 
     private void EndInvestigation()

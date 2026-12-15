@@ -68,10 +68,15 @@ public class MainMenuUI : MonoBehaviour
 
     public void OnNewGameClicked()
     {
+        if (CutscenePlayer.IsPlaying) return;
+
         PlayClickSound();
         SaveSystem.ClearSave();
         SaveSystem.SaveProgress(firstLevelScene);
-        SaveSystem.LoadScene(firstLevelScene);
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
+        CutscenePlayer.PlayOpening(canvas, () => SaveSystem.LoadScene(firstLevelScene), PlayClickSound);
     }
 
     public void OnContinueClicked()

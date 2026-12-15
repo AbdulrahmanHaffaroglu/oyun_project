@@ -17,6 +17,7 @@ public class PauseAndRestartUI : MonoBehaviour
     [Header("Pause Menu")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private UnityEngine.UI.Button resumeButton;
+    [SerializeField] private UnityEngine.UI.Button settingsButton;
     [SerializeField] private UnityEngine.UI.Button restartRoomButton;
     [SerializeField] private UnityEngine.UI.Button restartLevelButton;
     [SerializeField] private UnityEngine.UI.Button mainMenuButton;
@@ -47,6 +48,8 @@ public class PauseAndRestartUI : MonoBehaviour
         if (confirmPanel != null) confirmPanel.SetActive(false);
 
         if (resumeButton != null) resumeButton.onClick.AddListener(ResumeGame);
+        EnsureSettingsButton();
+        if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
         if (restartRoomButton != null) restartRoomButton.onClick.AddListener(() => OpenConfirm(PendingAction.RestartRoom, true));
         if (restartLevelButton != null) restartLevelButton.onClick.AddListener(() => OpenConfirm(PendingAction.RestartLevel, true));
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(ReturnToMainMenu);
@@ -68,6 +71,11 @@ public class PauseAndRestartUI : MonoBehaviour
 
         if (keyboard.escapeKey.wasPressedThisFrame)
         {
+            if (SettingsUI.IsOpen || SettingsUI.WasClosedThisFrame)
+            {
+                if (SettingsUI.IsOpen) SettingsUI.Close();
+                return;
+            }
             if (confirmPanel != null && confirmPanel.activeSelf)
             {
                 CancelConfirm();
@@ -112,6 +120,60 @@ public class PauseAndRestartUI : MonoBehaviour
         if (confirmPanel != null) confirmPanel.SetActive(false);
         pendingAction = PendingAction.None;
         SetPaused(false);
+    }
+
+    public void OpenSettings()
+    {
+        PlayClick();
+        if (pausePanel != null) pausePanel.SetActive(false);
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
+
+        SettingsUI.Open(canvas, () =>
+        {
+            if (pausePanel != null) pausePanel.SetActive(true);
+            SetPaused(true);
+        }, PlayClick);
+    }
+
+    private void EnsureSettingsButton()
+    {
+        if (settingsButton != null || resumeButton == null) return;
+
+        Transform group = resumeButton.transform.parent;
+        if (group == null) return;
+
+        settingsButton = Instantiate(resumeButton, group);
+        settingsButton.name = "SettingsButton";
+        settingsButton.onClick.RemoveAllListeners();
+
+        TMP_Text label = settingsButton.GetComponentInChildren<TMP_Text>();
+        if (label != null) label.text = "SETTINGS";
+
+        settingsButton.transform.SetSiblingIndex(resumeButton.transform.GetSiblingIndex() + 1);
+
+        // Size buttons neatly so all 5 fit cleanly inside PauseWindow
+        RectTransform groupRt = group as RectTransform;
+        if (groupRt != null)
+        {
+            groupRt.sizeDelta = new Vector2(groupRt.sizeDelta.x, 340f);
+            groupRt.anchoredPosition = new Vector2(groupRt.anchoredPosition.x, -68f);
+        }
+
+        UnityEngine.UI.VerticalLayoutGroup vlg = group.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+        if (vlg != null) vlg.spacing = 12f;
+
+        for (int i = 0; i < group.childCount; i++)
+        {
+            RectTransform childRt = group.GetChild(i) as RectTransform;
+            if (childRt != null)
+                childRt.sizeDelta = new Vector2(childRt.sizeDelta.x, 56f);
+        }
+
+        RectTransform windowRt = group.parent as RectTransform;
+        if (windowRt != null && windowRt.sizeDelta.y < 580f)
+            windowRt.sizeDelta = new Vector2(windowRt.sizeDelta.x, 580f);
     }
 
     public void OpenRestartRoomConfirm()

@@ -9,6 +9,7 @@ public class MainMenuUI : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private UnityEngine.UI.Button newGameButton;
     [SerializeField] private UnityEngine.UI.Button continueButton;
+    [SerializeField] private UnityEngine.UI.Button settingsButton;
     [SerializeField] private UnityEngine.UI.Button exitButton;
     [SerializeField] private TMP_Text statusText;
 
@@ -19,12 +20,17 @@ public class MainMenuUI : MonoBehaviour
     private void Awake()
     {
         Time.timeScale = 1f;
+        SettingsUI.ApplyAudioSettings();
 
         if (newGameButton != null)
             newGameButton.onClick.AddListener(OnNewGameClicked);
 
         if (continueButton != null)
             continueButton.onClick.AddListener(OnContinueClicked);
+
+        EnsureSettingsButton();
+        if (settingsButton != null)
+            settingsButton.onClick.AddListener(OnSettingsClicked);
 
         if (exitButton != null)
             exitButton.onClick.AddListener(OnExitClicked);
@@ -77,6 +83,14 @@ public class MainMenuUI : MonoBehaviour
         SaveSystem.LoadScene(targetScene);
     }
 
+    public void OnSettingsClicked()
+    {
+        PlayClickSound();
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
+        SettingsUI.Open(canvas, null, PlayClickSound);
+    }
+
     public void OnExitClicked()
     {
         PlayClickSound();
@@ -85,6 +99,39 @@ public class MainMenuUI : MonoBehaviour
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #endif
+    }
+
+    private void EnsureSettingsButton()
+    {
+        if (settingsButton != null || newGameButton == null) return;
+
+        Transform group = newGameButton.transform.parent;
+        if (group == null) return;
+
+        settingsButton = Instantiate(newGameButton, group);
+        settingsButton.name = "SettingsButton";
+        settingsButton.onClick.RemoveAllListeners();
+
+        TMP_Text label = settingsButton.GetComponentInChildren<TMP_Text>();
+        if (label != null) label.text = "SETTINGS";
+
+        if (exitButton != null && exitButton.transform.parent == group)
+            settingsButton.transform.SetSiblingIndex(exitButton.transform.GetSiblingIndex());
+
+        // Size buttons neatly so all 4 fit cleanly between Title and StatusText
+        RectTransform groupRt = group as RectTransform;
+        if (groupRt != null)
+            groupRt.sizeDelta = new Vector2(groupRt.sizeDelta.x, 310f);
+
+        UnityEngine.UI.VerticalLayoutGroup vlg = group.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+        if (vlg != null) vlg.spacing = 14f;
+
+        for (int i = 0; i < group.childCount; i++)
+        {
+            RectTransform childRt = group.GetChild(i) as RectTransform;
+            if (childRt != null)
+                childRt.sizeDelta = new Vector2(childRt.sizeDelta.x, 64f);
+        }
     }
 
     private void PlayClickSound()

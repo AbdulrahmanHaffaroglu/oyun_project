@@ -24,12 +24,14 @@ public class GameHUD : MonoBehaviour
 
     private string currentZoneThought = "";
     private float hideTimer;
+    private GameObject controlsOverlay;
 
     private void Awake()
     {
         ClearActiveInvention();
         HideThought();
         EnsureEnergyBar();
+        RefreshControlsOverlay();
     }
 
     private void Update()
@@ -203,5 +205,52 @@ public class GameHUD : MonoBehaviour
         energyLabelText.alignment = TextAlignmentOptions.MidlineLeft;
         energyLabelText.color = new Color(0.82f, 0.96f, 1f, 1f);
         energyLabelText.text = "ENERGY  10 / 10";
+    }
+
+    public void RefreshControlsOverlay()
+    {
+        bool show = SettingsUI.ShowControlsHUD;
+        if (!show)
+        {
+            if (controlsOverlay != null) controlsOverlay.SetActive(false);
+            return;
+        }
+
+        if (controlsOverlay == null)
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null) canvas = GetComponentInChildren<Canvas>();
+            if (canvas == null) return;
+
+            controlsOverlay = new GameObject("ControlsHudOverlay", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            controlsOverlay.transform.SetParent(canvas.transform, false);
+
+            RectTransform rt = controlsOverlay.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = new Vector2(24f, 20f);
+            rt.sizeDelta = new Vector2(820f, 34f);
+            controlsOverlay.GetComponent<UnityEngine.UI.Image>().color = new Color(0.05f, 0.08f, 0.13f, 0.78f);
+
+            GameObject txtObj = new GameObject("ControlsText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            txtObj.transform.SetParent(controlsOverlay.transform, false);
+            RectTransform trt = txtObj.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(12f, 2f);
+            trt.offsetMax = new Vector2(-12f, -2f);
+
+            TextMeshProUGUI tmp = txtObj.GetComponent<TextMeshProUGUI>();
+            if (inventionNameText != null && inventionNameText.font != null)
+                tmp.font = inventionNameText.font;
+            tmp.fontSize = 14f;
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.color = new Color(0.82f, 0.94f, 1f, 0.95f);
+            tmp.raycastTarget = false;
+            tmp.text = "[A/D] Move   |   [Space] Jump   |   [LMB] Gadget   |   [1-4 / Scroll] Switch   |   [E] Interact   |   [R] Hint   |   [Esc] Pause";
+        }
+
+        controlsOverlay.SetActive(true);
     }
 }

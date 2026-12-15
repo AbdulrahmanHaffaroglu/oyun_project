@@ -8,9 +8,6 @@ TextureImporter:
   - first:
       213: -8227528676347629640
     second: robodog_sleep_1
-  - first:
-      213: -5976896397375258013
-    second: robodog_sleep_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -43,7 +40,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -81,7 +78,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -94,7 +91,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -112,16 +109,16 @@ TextureImporter:
         x: 0
         y: 0
         width: 16
-        height: 10
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4b1bbc96e28411e20800000000000000
+      spriteID: 79bdd79bdcb5a2a428fff61d3ce33001
       internalID: 3319513764529418676
       vertices: []
       indices: 
@@ -131,42 +128,20 @@ TextureImporter:
       name: robodog_sleep_1
       rect:
         serializedVersion: 2
-        x: 15
+        x: 16
         y: 0
-        width: 17
-        height: 10
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8bfa5fa9242f1dd80800000000000000
+      spriteID: 79bdd79bdcb5a2a428fff61d3ce33002
       internalID: -8227528676347629640
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: robodog_sleep_2
-      rect:
-        serializedVersion: 2
-        x: 27
-        y: 10
-        width: 5
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 362c22fb46ccd0da0800000000000000
-      internalID: -5976896397375258013
       vertices: []
       indices: 
       edges: []
@@ -175,7 +150,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 79bdd79bdcb5a2a428fff61d3ce332fc
     internalID: 0
     vertices: []
     indices: 
@@ -187,7 +162,6 @@ TextureImporter:
     nameFileIdTable:
       robodog_sleep_0: 3319513764529418676
       robodog_sleep_1: -8227528676347629640
-      robodog_sleep_2: -5976896397375258013
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

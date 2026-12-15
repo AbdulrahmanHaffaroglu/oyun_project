@@ -12,6 +12,22 @@ public static class SaveSystem
     private static AudioClip cachedLoseClip;
     private static float lastLoseSoundTime = -10f;
 
+    public const float DefaultRespawnShieldDuration = 3f;
+    private static bool pendingRespawnShield;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void InitOnLoad()
+    {
+        pendingRespawnShield = false;
+    }
+
+    public static bool ConsumeRespawnShield()
+    {
+        if (!pendingRespawnShield) return false;
+        pendingRespawnShield = false;
+        return true;
+    }
+
     public static void SaveProgress(string sceneName, string doorId = "")
     {
         if (string.IsNullOrEmpty(sceneName)) return;
@@ -76,6 +92,7 @@ public static class SaveSystem
 
     public static void ClearSave()
     {
+        pendingRespawnShield = false;
         PlayerPrefs.DeleteKey(SceneKey);
         PlayerPrefs.DeleteKey(DoorKey);
         ClearCheckpoint();
@@ -103,6 +120,7 @@ public static class SaveSystem
 
     public static void KillPlayerAndReloadScene(float volume = 0.85f)
     {
+        pendingRespawnShield = true;
         PlayLoseSound(volume);
         LoadScene(SceneManager.GetActiveScene().name);
     }

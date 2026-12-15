@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -38,6 +39,13 @@ public class PlayerMovement : MonoBehaviour
                 jumpSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/XPrime_Assets/Audio/SFX/jump.wav");
 #endif
         }
+    }
+
+    private void Start()
+    {
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (!SaveSystem.TryGetCheckpoint(sceneName, out _) && SaveSystem.ConsumeRespawnShield())
+            PlayerShield.ActivateTemporary(transform, SaveSystem.DefaultRespawnShieldDuration);
     }
 
     void Update()

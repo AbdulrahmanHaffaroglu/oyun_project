@@ -15,7 +15,6 @@ public class Checkpoint : MonoBehaviour
 
     [Header("Checkpoint Shield")]
     [SerializeField, Min(0f)] private float shieldDuration = 3f;
-    [SerializeField] private bool activateShieldOnTouch = true;
     [SerializeField] private bool activateShieldOnRespawn = true;
 
     [Header("Feedback (Optional)")]
@@ -51,7 +50,7 @@ public class Checkpoint : MonoBehaviour
             {
                 lastAppliedFrame = Time.frameCount;
                 Transform respawnedPlayer = MovePlayerTo(savedPos);
-                if (activateShieldOnRespawn && respawnedPlayer != null)
+                if (activateShieldOnRespawn && respawnedPlayer != null && SaveSystem.ConsumeRespawnShield())
                     ActivateShieldFor(respawnedPlayer);
             }
         }
@@ -98,11 +97,7 @@ public class Checkpoint : MonoBehaviour
         SaveSystem.SaveCheckpoint(sceneName, GetRespawnPosition());
 
         if (player != null)
-        {
             TryRechargePlayer(player, false);
-            if (activateShieldOnTouch)
-                ActivateShieldFor(player.transform);
-        }
 
         SettingsUI.PlaySFX(saveSound, 0.85f);
 

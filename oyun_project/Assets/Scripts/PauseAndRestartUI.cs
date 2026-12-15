@@ -181,6 +181,7 @@ public class PauseAndRestartUI : MonoBehaviour
         }
         else if (actionToRun == PendingAction.RestartLevel)
         {
+            SaveSystem.ClearCheckpoint();
             string target = string.IsNullOrEmpty(levelStartScene)
                 ? SceneManager.GetActiveScene().name
                 : levelStartScene;

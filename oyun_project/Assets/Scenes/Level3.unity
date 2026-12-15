@@ -21309,8 +21309,8 @@ GameObject:
   - component: {fileID: 80000093}
   - component: {fileID: 80000094}
   m_Layer: 0
-  m_Name: DecoyPlate_FuseCorridor
-  m_TagString: DecoyPlate
+  m_Name: Checkpoint_FuseCorridor
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -21324,8 +21324,8 @@ Transform:
   m_GameObject: {fileID: 80000090}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 60.5, y: -1.9, z: 0}
-  m_LocalScale: {x: 1.8, y: 0.5, z: 1}
+  m_LocalPosition: {x: 60.5, y: -2.0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 80000001}
@@ -21379,12 +21379,12 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7411182808957293678, guid: faaa1e2d8aed24daba13ca86f7be9a05, type: 3}
-  m_Color: {r: 0.95, g: 0.45, b: 0.18, a: 1}
+  m_Sprite: {fileID: 740000001, guid: 6c9d3e14f5b048a2c3e107d5b7f83001, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 2.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -21423,7 +21423,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.35}
+  m_Offset: {x: 0, y: 1.1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -21433,7 +21433,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.1, y: 1}
+  m_Size: {x: 1.6, y: 2.2}
   m_EdgeRadius: 0
 --- !u!114 &80000094
 MonoBehaviour:
@@ -21444,23 +21444,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 80000090}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d86ca1abfa8f478cbcc3cd71dec02618, type: 3}
+  m_Script: {fileID: 11500000, guid: 6c9d3e14f5b048a2c3e107d5b7f83010, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DecoyPlate
-  activateOnPlayer: 1
-  activateOnEnemy: 1
-  stayActivated: 0
-  barriersToDisable: []
-  doorsToUnlock: []
-  onActivated:
-    m_PersistentCalls:
-      m_Calls: []
-  onDeactivated:
-    m_PersistentCalls:
-      m_Calls: []
-  indicatorRenderer: {fileID: 80000092}
-  inactiveColor: {r: 0.95, g: 0.4, b: 0.18, a: 1}
-  activeColor: {r: 0.25, g: 0.9, b: 0.95, a: 1}
+  m_EditorClassIdentifier: Assembly-CSharp::Checkpoint
+  beaconRenderer: {fileID: 80000092}
+  inactiveSprite: {fileID: 740000001, guid: 6c9d3e14f5b048a2c3e107d5b7f83001, type: 3}
+  activeSprite: {fileID: 740000002, guid: 6c9d3e14f5b048a2c3e107d5b7f83001, type: 3}
+  respawnOffset: {x: 0, y: 0.25}
+  saveSound: {fileID: 8300000, guid: 9324b7a5deb92834eae737a4a03eccec, type: 3}
+  hudMessage: Checkpoint saved!
 --- !u!1 &80000095
 GameObject:
   m_ObjectHideFlags: 0
@@ -21474,8 +21466,8 @@ GameObject:
   - component: {fileID: 80000098}
   - component: {fileID: 80000099}
   m_Layer: 0
-  m_Name: DecoyPlate_PumpRoom
-  m_TagString: DecoyPlate
+  m_Name: Checkpoint_PumpRoom
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -21489,8 +21481,8 @@ Transform:
   m_GameObject: {fileID: 80000095}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 83, y: -2.9, z: 0}
-  m_LocalScale: {x: 1.8, y: 0.5, z: 1}
+  m_LocalPosition: {x: 83.0, y: -3.0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 80000001}
@@ -21544,12 +21536,12 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7411182808957293678, guid: faaa1e2d8aed24daba13ca86f7be9a05, type: 3}
-  m_Color: {r: 0.95, g: 0.45, b: 0.18, a: 1}
+  m_Sprite: {fileID: 740000001, guid: 6c9d3e14f5b048a2c3e107d5b7f83001, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 2.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -21588,7 +21580,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.35}
+  m_Offset: {x: 0, y: 1.1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -21598,7 +21590,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.1, y: 1}
+  m_Size: {x: 1.6, y: 2.2}
   m_EdgeRadius: 0
 --- !u!114 &80000099
 MonoBehaviour:
@@ -21609,23 +21601,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 80000095}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d86ca1abfa8f478cbcc3cd71dec02618, type: 3}
+  m_Script: {fileID: 11500000, guid: 6c9d3e14f5b048a2c3e107d5b7f83010, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DecoyPlate
-  activateOnPlayer: 1
-  activateOnEnemy: 1
-  stayActivated: 0
-  barriersToDisable: []
-  doorsToUnlock: []
-  onActivated:
-    m_PersistentCalls:
-      m_Calls: []
-  onDeactivated:
-    m_PersistentCalls:
-      m_Calls: []
-  indicatorRenderer: {fileID: 80000097}
-  inactiveColor: {r: 0.95, g: 0.4, b: 0.18, a: 1}
-  activeColor: {r: 0.25, g: 0.9, b: 0.95, a: 1}
+  m_EditorClassIdentifier: Assembly-CSharp::Checkpoint
+  beaconRenderer: {fileID: 80000097}
+  inactiveSprite: {fileID: 740000001, guid: 6c9d3e14f5b048a2c3e107d5b7f83001, type: 3}
+  activeSprite: {fileID: 740000002, guid: 6c9d3e14f5b048a2c3e107d5b7f83001, type: 3}
+  respawnOffset: {x: 0, y: 0.25}
+  saveSound: {fileID: 8300000, guid: 9324b7a5deb92834eae737a4a03eccec, type: 3}
+  hudMessage: Checkpoint saved!
 --- !u!1 &80000100
 GameObject:
   m_ObjectHideFlags: 0

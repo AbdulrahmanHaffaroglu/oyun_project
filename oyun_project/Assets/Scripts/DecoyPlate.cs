@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 public class DecoyPlate : MonoBehaviour
 {
@@ -29,6 +30,11 @@ public class DecoyPlate : MonoBehaviour
 
     private void Start()
     {
+        if (stayActivated && SaveSystem.HasLevelFlag(SceneManager.GetActiveScene().name, "Plate:" + gameObject.name))
+        {
+            SetPlateState(true);
+            return;
+        }
         ApplyVisuals();
     }
 
@@ -82,6 +88,9 @@ public class DecoyPlate : MonoBehaviour
                     doorsToUnlock[i].SetLocked(!isActive);
             }
         }
+
+        if (isActive && stayActivated)
+            SaveSystem.MarkLevelFlag(SceneManager.GetActiveScene().name, "Plate:" + gameObject.name);
 
         ApplyVisuals();
 

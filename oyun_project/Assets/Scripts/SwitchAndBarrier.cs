@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class SwitchAndBarrier : MonoBehaviour
 {
@@ -26,7 +27,9 @@ public class SwitchAndBarrier : MonoBehaviour
 
     private void Start()
     {
-        isActivated = startActivated;
+        string sceneName = SceneManager.GetActiveScene().name;
+        bool savedOn = !toggleable && SaveSystem.HasLevelFlag(sceneName, "Switch:" + gameObject.name);
+        isActivated = startActivated || savedOn;
         ApplyState();
     }
 
@@ -54,6 +57,9 @@ public class SwitchAndBarrier : MonoBehaviour
 
         isActivated = !isActivated;
         ApplyState();
+
+        if (isActivated && !toggleable)
+            SaveSystem.MarkLevelFlag(SceneManager.GetActiveScene().name, "Switch:" + gameObject.name);
 
         SettingsUI.PlaySFX(switchSound);
     }

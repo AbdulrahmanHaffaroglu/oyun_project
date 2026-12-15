@@ -8,6 +8,8 @@ public static class SaveSystem
     private const string CheckpointSceneKey = "XPrime_CheckpointScene";
     private const string CheckpointXKey = "XPrime_CheckpointX";
     private const string CheckpointYKey = "XPrime_CheckpointY";
+    private const string LevelFlagsSceneKey = "XPrime_LevelFlagsScene";
+    private const string LevelFlagsKey = "XPrime_LevelFlags";
 
     private static AudioClip cachedLoseClip;
     private static float lastLoseSoundTime = -10f;
@@ -66,11 +68,39 @@ public static class SaveSystem
         return true;
     }
 
+    public static void MarkLevelFlag(string sceneName, string flagId)
+    {
+        if (string.IsNullOrEmpty(sceneName) || string.IsNullOrEmpty(flagId)) return;
+
+        string currentScene = PlayerPrefs.GetString(LevelFlagsSceneKey, string.Empty);
+        string flags = currentScene == sceneName ? PlayerPrefs.GetString(LevelFlagsKey, "|") : "|";
+        string token = flagId + "|";
+
+        if (!flags.Contains("|" + token))
+        {
+            flags += token;
+            PlayerPrefs.SetString(LevelFlagsSceneKey, sceneName);
+            PlayerPrefs.SetString(LevelFlagsKey, flags);
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static bool HasLevelFlag(string sceneName, string flagId)
+    {
+        if (string.IsNullOrEmpty(sceneName) || string.IsNullOrEmpty(flagId)) return false;
+        if (PlayerPrefs.GetString(LevelFlagsSceneKey, string.Empty) != sceneName) return false;
+
+        string flags = PlayerPrefs.GetString(LevelFlagsKey, string.Empty);
+        return flags.Contains("|" + flagId + "|");
+    }
+
     public static void ClearCheckpoint()
     {
         PlayerPrefs.DeleteKey(CheckpointSceneKey);
         PlayerPrefs.DeleteKey(CheckpointXKey);
         PlayerPrefs.DeleteKey(CheckpointYKey);
+        PlayerPrefs.DeleteKey(LevelFlagsSceneKey);
+        PlayerPrefs.DeleteKey(LevelFlagsKey);
         PlayerPrefs.Save();
     }
 

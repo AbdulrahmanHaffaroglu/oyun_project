@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 public class WeaponPickup : MonoBehaviour
 {
@@ -23,6 +24,18 @@ public class WeaponPickup : MonoBehaviour
     private void Start()
     {
         startPosition = transform.position;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (SaveSystem.HasLevelFlag(sceneName, GetFlagId()))
+        {
+            isCollected = true;
+            PlayerMovement pm = FindFirstObjectByType<PlayerMovement>();
+            if (pm != null)
+                GrantToPlayer(pm.gameObject, true);
+
+            onPickedUp?.Invoke();
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -45,24 +58,8 @@ public class WeaponPickup : MonoBehaviour
     {
         isCollected = true;
 
-        GadgetManager manager = player.GetComponentInParent<GadgetManager>();
-        if (manager == null)
-            manager = player.GetComponentInChildren<GadgetManager>();
-
-        if (manager != null && gadgetToGrant != null)
-        {
-            Transform gadgetsRoot = manager.transform.Find("Gadgets");
-            Transform parentTarget = gadgetsRoot != null ? gadgetsRoot : manager.transform;
-            gadgetToGrant.transform.SetParent(parentTarget, false);
-            gadgetToGrant.transform.localPosition = Vector3.zero;
-            gadgetToGrant.gameObject.SetActive(true);
-            manager.AddGadget(gadgetToGrant, true);
-        }
-        else
-        {
-            // Fallback hook for upcoming gadgets (e.g. Energy Shield) once teammate merges ShieldGadget
-            player.SendMessage("UnlockGadget", weaponName, SendMessageOptions.DontRequireReceiver);
-        }
+        SaveSystem.MarkLevelFlag(SceneManager.GetActiveScene().name, GetFlagId());
+        GrantToPlayer(player, true);
 
         SettingsUI.PlaySFX(pickupSound, 0.9f);
 
@@ -77,5 +74,31 @@ public class WeaponPickup : MonoBehaviour
 
         onPickedUp?.Invoke();
         Destroy(gameObject);
+    }
+
+    private void GrantToPlayer(GameObject player, bool equip)
+    {
+        GadgetManager manager = player.GetComponentInParent<GadgetManager>();
+        if (manager == null)
+            manager = player.GetComponentInChildren<GadgetManager>();
+
+        if (manager != null && gadgetToGrant != null)
+        {
+            Transform gadgetsRoot = manager.transform.Find("Gadgets");
+            Transform parentTarget = gadgetsRoot != null ? gadgetsRoot : manager.transform;
+            gadgetToGrant.transform.SetParent(parentTarget, false);
+            gadgetToGrant.transform.localPosition = Vector3.zero;
+            gadgetToGrant.gameObject.SetActive(true);
+            manager.AddGadget(gadgetToGrant, equip);
+        }
+        else
+        {
+            player.SendMessage("UnlockGadget", weaponName, SendMessageOptions.DontRequireReceiver);
+        }
+    }
+
+    private string GetFlagId()
+    {
+        return "Pickup:" + gameObject.name;
     }
 }

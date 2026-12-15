@@ -18,6 +18,10 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private string defaultThought = "The doors are locked... X-Prime is watching me. I need to find another way.";
     [SerializeField] private float autoHideSeconds = 6f;
 
+    [Header("Energy / Stamina Bar (Optional - Auto-Built)")]
+    [SerializeField] private UnityEngine.UI.Image energyFillImage;
+    [SerializeField] private TMP_Text energyLabelText;
+
     private string currentZoneThought = "";
     private float hideTimer;
 
@@ -25,6 +29,7 @@ public class GameHUD : MonoBehaviour
     {
         ClearActiveInvention();
         HideThought();
+        EnsureEnergyBar();
     }
 
     private void Update()
@@ -119,5 +124,84 @@ public class GameHUD : MonoBehaviour
             string message = string.IsNullOrEmpty(currentZoneThought) ? defaultThought : currentZoneThought;
             ShowThought(message);
         }
+    }
+
+    public void SetEnergy(int current, int max)
+    {
+        EnsureEnergyBar();
+
+        float ratio = max > 0 ? Mathf.Clamp01((float)current / max) : 0f;
+        if (energyFillImage != null)
+        {
+            energyFillImage.rectTransform.anchorMax = new Vector2(ratio, 1f);
+            if (current <= 0)
+                energyFillImage.color = new Color(0.95f, 0.24f, 0.20f, 1f);
+            else if (ratio <= 0.35f)
+                energyFillImage.color = new Color(0.95f, 0.52f, 0.18f, 1f);
+            else
+                energyFillImage.color = new Color(0.22f, 0.88f, 0.96f, 1f);
+        }
+
+        if (energyLabelText != null)
+            energyLabelText.text = $"ENERGY  {current} / {max}";
+    }
+
+    private void EnsureEnergyBar()
+    {
+        if (energyFillImage != null && energyLabelText != null) return;
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) canvas = GetComponentInChildren<Canvas>();
+        if (canvas == null) return;
+
+        GameObject root = new GameObject("EnergyBarPanel", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        root.transform.SetParent(canvas.transform, false);
+
+        RectTransform rootRect = root.GetComponent<RectTransform>();
+        rootRect.anchorMin = new Vector2(0f, 1f);
+        rootRect.anchorMax = new Vector2(0f, 1f);
+        rootRect.pivot = new Vector2(0f, 1f);
+        rootRect.anchoredPosition = new Vector2(36f, -158f);
+        rootRect.sizeDelta = new Vector2(260f, 38f);
+
+        UnityEngine.UI.Image bg = root.GetComponent<UnityEngine.UI.Image>();
+        bg.color = new Color(0.05f, 0.08f, 0.13f, 0.90f);
+
+        GameObject trackObj = new GameObject("Track", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        trackObj.transform.SetParent(root.transform, false);
+        RectTransform trackRect = trackObj.GetComponent<RectTransform>();
+        trackRect.anchorMin = new Vector2(0f, 0f);
+        trackRect.anchorMax = new Vector2(1f, 0f);
+        trackRect.pivot = new Vector2(0.5f, 0f);
+        trackRect.offsetMin = new Vector2(10f, 6f);
+        trackRect.offsetMax = new Vector2(-10f, 16f);
+        trackObj.GetComponent<UnityEngine.UI.Image>().color = new Color(0.11f, 0.17f, 0.24f, 1f);
+
+        GameObject fillObj = new GameObject("Fill", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        fillObj.transform.SetParent(trackObj.transform, false);
+        RectTransform fillRect = fillObj.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = Vector2.zero;
+        fillRect.offsetMax = Vector2.zero;
+        energyFillImage = fillObj.GetComponent<UnityEngine.UI.Image>();
+        energyFillImage.color = new Color(0.22f, 0.88f, 0.96f, 1f);
+
+        GameObject labelObj = new GameObject("EnergyLabel", typeof(RectTransform), typeof(TextMeshProUGUI));
+        labelObj.transform.SetParent(root.transform, false);
+        RectTransform labelRect = labelObj.GetComponent<RectTransform>();
+        labelRect.anchorMin = new Vector2(0f, 0.45f);
+        labelRect.anchorMax = new Vector2(1f, 1f);
+        labelRect.offsetMin = new Vector2(10f, 0f);
+        labelRect.offsetMax = new Vector2(-10f, -2f);
+
+        energyLabelText = labelObj.GetComponent<TextMeshProUGUI>();
+        if (inventionNameText != null && inventionNameText.font != null)
+            energyLabelText.font = inventionNameText.font;
+        energyLabelText.fontSize = 15f;
+        energyLabelText.fontStyle = FontStyles.Bold;
+        energyLabelText.alignment = TextAlignmentOptions.MidlineLeft;
+        energyLabelText.color = new Color(0.82f, 0.96f, 1f, 1f);
+        energyLabelText.text = "ENERGY  10 / 10";
     }
 }

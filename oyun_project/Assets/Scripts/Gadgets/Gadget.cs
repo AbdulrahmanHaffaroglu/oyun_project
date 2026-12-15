@@ -17,6 +17,10 @@ public abstract class Gadget : MonoBehaviour
     [SerializeField] private Sprite icon;
     [SerializeField] private Sprite handSprite;
     [SerializeField, Min(0f)] private float cooldown = 0.5f;
+    [SerializeField, Min(0)] private int energyCost = 1;
+    [Tooltip("How many shots can be fired before the full cooldown triggers (e.g. 2 for Standing Platform).")]
+    [SerializeField, Min(1)] private int shotsBeforeCooldown = 1;
+    [SerializeField, Min(0f)] private float burstShotDelay = 0.25f;
 
     [Header("Feedback (Optional)")]
     [SerializeField] private AudioClip fireSound;
@@ -24,11 +28,13 @@ public abstract class Gadget : MonoBehaviour
     [SerializeField] private UnityEvent onFired;
 
     private float nextFireTime;
+    private int shotsUsedInBurst;
 
     public string GadgetName => gadgetName;
     public Sprite Icon => icon;
     public virtual Sprite CurrentHandSprite => handSprite;
     public bool IsReady => Time.time >= nextFireTime;
+    public int EnergyCost => energyCost;
 
     /// <summary>Set by the manager: who owns this gadget, where it fires from, where it aims.</summary>
     public GadgetManager Manager { get; private set; }
@@ -39,13 +45,34 @@ public abstract class Gadget : MonoBehaviour
 
     public void Bind(GadgetManager manager) => Manager = manager;
 
-    /// <summary>Left Click. Default: fire if off cooldown.</summary>
+    /// <summary>Left Click. Default: check energy, fire if off cooldown, then apply burst or full cooldown.</summary>
     public virtual void Primary()
     {
         if (!IsReady) return;
+
+        PlayerEnergy energy = Owner != null ? Owner.GetComponentInParent<PlayerEnergy>() : null;
+        if (energy != null && energyCost > 0 && !energy.HasEnergy(energyCost))
+        {
+            energy.TrySpendEnergy(energyCost);
+            return;
+        }
+
         if (!Fire()) return;
 
-        nextFireTime = Time.time + cooldown;
+        if (energy != null && energyCost > 0)
+            energy.TrySpendEnergy(energyCost);
+
+        shotsUsedInBurst++;
+        if (shotsUsedInBurst >= Mathf.Max(1, shotsBeforeCooldown))
+        {
+            shotsUsedInBurst = 0;
+            nextFireTime = Time.time + cooldown;
+        }
+        else
+        {
+            nextFireTime = Time.time + burstShotDelay;
+        }
+
         if (fireSound != null) AudioSource.PlayClipAtPoint(fireSound, MuzzlePosition, fireVolume);
         onFired?.Invoke();
     }

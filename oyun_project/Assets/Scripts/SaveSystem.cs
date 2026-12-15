@@ -5,13 +5,53 @@ public static class SaveSystem
 {
     private const string SceneKey = "XPrime_LastScene";
     private const string DoorKey = "XPrime_LastDoor";
+    private const string CheckpointSceneKey = "XPrime_CheckpointScene";
+    private const string CheckpointXKey = "XPrime_CheckpointX";
+    private const string CheckpointYKey = "XPrime_CheckpointY";
 
     public static void SaveProgress(string sceneName, string doorId = "")
     {
         if (string.IsNullOrEmpty(sceneName)) return;
 
+        if (PlayerPrefs.GetString(CheckpointSceneKey, string.Empty) != sceneName)
+            ClearCheckpoint();
+
         PlayerPrefs.SetString(SceneKey, sceneName);
         PlayerPrefs.SetString(DoorKey, doorId ?? string.Empty);
+        PlayerPrefs.Save();
+    }
+
+    public static void SaveCheckpoint(string sceneName, Vector3 position)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return;
+
+        PlayerPrefs.SetString(SceneKey, sceneName);
+        PlayerPrefs.SetString(CheckpointSceneKey, sceneName);
+        PlayerPrefs.SetFloat(CheckpointXKey, position.x);
+        PlayerPrefs.SetFloat(CheckpointYKey, position.y);
+        PlayerPrefs.Save();
+    }
+
+    public static bool TryGetCheckpoint(string sceneName, out Vector3 position)
+    {
+        position = Vector3.zero;
+        if (string.IsNullOrEmpty(sceneName)) return false;
+
+        if (PlayerPrefs.GetString(CheckpointSceneKey, string.Empty) != sceneName)
+            return false;
+
+        if (!PlayerPrefs.HasKey(CheckpointXKey) || !PlayerPrefs.HasKey(CheckpointYKey))
+            return false;
+
+        position = new Vector3(PlayerPrefs.GetFloat(CheckpointXKey), PlayerPrefs.GetFloat(CheckpointYKey), 0f);
+        return true;
+    }
+
+    public static void ClearCheckpoint()
+    {
+        PlayerPrefs.DeleteKey(CheckpointSceneKey);
+        PlayerPrefs.DeleteKey(CheckpointXKey);
+        PlayerPrefs.DeleteKey(CheckpointYKey);
         PlayerPrefs.Save();
     }
 
@@ -35,7 +75,7 @@ public static class SaveSystem
     {
         PlayerPrefs.DeleteKey(SceneKey);
         PlayerPrefs.DeleteKey(DoorKey);
-        PlayerPrefs.Save();
+        ClearCheckpoint();
     }
 
     public static void LoadScene(string sceneName)

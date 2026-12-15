@@ -4,9 +4,11 @@ using UnityEngine.Events;
 public class DecoyPlate : MonoBehaviour
 {
     [Header("Detection")]
+    [SerializeField] private bool activateOnDecoyOnly = false;
     [SerializeField] private bool activateOnPlayer = true;
     [SerializeField] private bool activateOnEnemy = true;
     [SerializeField] private bool stayActivated = false;
+    [SerializeField] private float holdDuration = 0f;
 
     [Header("Targets (Optional)")]
     [SerializeField] private GameObject[] barriersToDisable;
@@ -21,6 +23,7 @@ public class DecoyPlate : MonoBehaviour
 
     private int objectsOnPlate;
     private bool isActive;
+    private float holdUntilTime;
 
     public bool IsPressed => isActive;
 
@@ -29,11 +32,19 @@ public class DecoyPlate : MonoBehaviour
         ApplyVisuals();
     }
 
+    private void Update()
+    {
+        if (isActive && !stayActivated && objectsOnPlate == 0 && holdDuration > 0f && Time.time >= holdUntilTime)
+            SetPlateState(false);
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!CanTrigger(other)) return;
 
         objectsOnPlate++;
+        if (holdDuration > 0f)
+            holdUntilTime = Time.time + holdDuration;
         if (!isActive)
             SetPlateState(true);
     }
@@ -44,7 +55,10 @@ public class DecoyPlate : MonoBehaviour
 
         objectsOnPlate = Mathf.Max(0, objectsOnPlate - 1);
         if (objectsOnPlate == 0 && isActive && !stayActivated)
-            SetPlateState(false);
+        {
+            if (holdDuration <= 0f || Time.time >= holdUntilTime)
+                SetPlateState(false);
+        }
     }
 
     private void SetPlateState(bool active)
@@ -84,6 +98,8 @@ public class DecoyPlate : MonoBehaviour
     private bool CanTrigger(Collider2D other)
     {
         if (other.CompareTag("DecoyPlate")) return false;
+        if (activateOnDecoyOnly)
+            return other.GetComponentInParent<DecoyDevice>() != null;
         if (activateOnPlayer && (other.CompareTag("Player") || other.GetComponent<PlayerMovement>() != null))
             return true;
         if (activateOnEnemy && other.CompareTag("Enemy"))

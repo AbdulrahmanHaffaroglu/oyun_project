@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ShieldPylon : MonoBehaviour
+public class ShieldPylon : MonoBehaviour, IStunnable
 {
     [Header("Pylon Setup")]
     [SerializeField] private XPrimeBossController bossController;
@@ -19,6 +19,7 @@ public class ShieldPylon : MonoBehaviour
     private bool isOverloaded;
 
     public bool IsOverloaded => isOverloaded;
+    public bool IsStunned => isOverloaded;
 
     private void Start()
     {
@@ -42,6 +43,12 @@ public class ShieldPylon : MonoBehaviour
     public void OnLaserHit()
     {
         if (overloadOnLaser)
+            Overload();
+    }
+
+    public void Stun(float duration, Vector2 source)
+    {
+        if (overloadOnPulse)
             Overload();
     }
 

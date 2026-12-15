@@ -45,6 +45,7 @@ public class DecoyDevice : MonoBehaviour
     private CircleCollider2D circle;
     private Transform owner;
     private bool activated;
+    private bool planted;
     private float activatedAt;
     private float expiresAt;
     private float launchedAt;
@@ -126,9 +127,40 @@ public class DecoyDevice : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (activated) return;
         if (GadgetUtility.IsEnemy(collision.collider)) return; // bounce off enemies, keep flying
-        Activate();
+
+        if (!planted && HasGroundContact(collision))
+            PlantInGround();
+
+        if (!activated)
+            Activate();
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (planted || GadgetUtility.IsEnemy(collision.collider)) return;
+
+        if (HasGroundContact(collision))
+            PlantInGround();
+    }
+
+    private static bool HasGroundContact(Collision2D collision)
+    {
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (collision.GetContact(i).normal.y > 0.5f)
+                return true;
+        }
+        return false;
+    }
+
+    private void PlantInGround()
+    {
+        planted = true;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        rb.constraints = RigidbodyConstraints2D.FreezeAll;
+        circle.isTrigger = true;
     }
 
     /// <summary>Start emitting noise (called on landing or after the fuse).</summary>

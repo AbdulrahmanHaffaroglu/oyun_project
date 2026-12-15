@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -26,9 +27,12 @@ public class XPrimeBossController : MonoBehaviour
     [SerializeField] private float warningDuration = 1.2f;
     [SerializeField] private float baseSweepSpeed = 34f;
     [SerializeField] private float attackCooldown = 2.2f;
+    [SerializeField] private float maxLaserLength = 20f;
 
     [Header("Drone Spawner Hook")]
     [SerializeField] private Transform droneSpawnPoint;
+    [SerializeField] private GameObject enemyWavePrefab;
+    [SerializeField] private int maxSpawnedEnemies = 2;
     [SerializeField] private int sweepsPerDroneWave = 2;
     [SerializeField] private UnityEvent onDroneSpawnWave;
 
@@ -40,6 +44,7 @@ public class XPrimeBossController : MonoBehaviour
     private Coroutine attackLoop;
     private bool isShutdown;
     private int overloadedCount;
+    private readonly List<GameObject> spawnedEnemies = new List<GameObject>();
 
     public Transform DroneSpawnPoint => droneSpawnPoint;
     public int OverloadedPylonCount => overloadedCount;
@@ -103,6 +108,8 @@ public class XPrimeBossController : MonoBehaviour
         if (emitterBeamsObject != null) emitterBeamsObject.SetActive(false);
         if (hologramVisual != null) hologramVisual.gameObject.SetActive(false);
 
+        ClearSpawnedEnemies();
+
         if (bossStatusText != null)
         {
             bossStatusText.text = "X-PRIME CORE TERMINATED";
@@ -128,6 +135,7 @@ public class XPrimeBossController : MonoBehaviour
             sweepCount++;
             if (sweepsPerDroneWave > 0 && sweepCount % sweepsPerDroneWave == 0)
             {
+                SpawnWaveEnemy();
                 onDroneSpawnWave?.Invoke();
             }
 
@@ -145,11 +153,21 @@ public class XPrimeBossController : MonoBehaviour
         if (laserWarningObject != null) laserWarningObject.SetActive(true);
         if (warningSound != null) AudioSource.PlayClipAtPoint(warningSound, transform.position, 0.7f);
 
-        yield return new WaitForSeconds(warningDuration);
+        float warnTimer = 0f;
+        while (!isShutdown && warnTimer < warningDuration)
+        {
+            UpdateLaserLength(laserWarningObject);
+            warnTimer += Time.deltaTime;
+            yield return null;
+        }
         if (isShutdown) yield break;
 
         if (laserWarningObject != null) laserWarningObject.SetActive(false);
-        if (laserBeamObject != null) laserBeamObject.SetActive(true);
+        if (laserBeamObject != null)
+        {
+            UpdateLaserLength(laserBeamObject);
+            laserBeamObject.SetActive(true);
+        }
         if (laserFireSound != null) AudioSource.PlayClipAtPoint(laserFireSound, transform.position, 0.7f);
 
         float speedMultiplier = 1f + overloadedCount * 0.25f;
@@ -160,10 +178,59 @@ public class XPrimeBossController : MonoBehaviour
         {
             currentAngle = Mathf.MoveTowards(currentAngle, toAngle, sweepSpeed * Time.deltaTime);
             laserPivot.localRotation = Quaternion.Euler(0f, 0f, currentAngle);
+            UpdateLaserLength(laserBeamObject);
             yield return null;
         }
 
         if (laserBeamObject != null) laserBeamObject.SetActive(false);
+    }
+
+    private void UpdateLaserLength(GameObject beamObj)
+    {
+        if (beamObj == null || laserPivot == null) return;
+
+        float dist = maxLaserLength;
+        Vector2 origin = laserPivot.position;
+        Vector2 dir = laserPivot.right;
+
+        RaycastHit2D[] hits = Physics2D.RaycastAll(origin, dir, maxLaserLength);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i].collider;
+            if (col == null || col.isTrigger) continue;
+            if (col.transform.IsChildOf(transform)) continue;
+            if (col.CompareTag("Player") || col.CompareTag("Enemy")) continue;
+            if (col.GetComponent<PlayerMovement>() != null) continue;
+
+            if (hits[i].distance < dist)
+                dist = hits[i].distance;
+        }
+
+        dist = Mathf.Max(0.2f, dist);
+        Transform t = beamObj.transform;
+        t.localScale = new Vector3(dist, t.localScale.y, t.localScale.z);
+        t.localPosition = new Vector3(dist * 0.5f, 0f, 0f);
+    }
+
+    private void SpawnWaveEnemy()
+    {
+        if (enemyWavePrefab == null || droneSpawnPoint == null) return;
+
+        spawnedEnemies.RemoveAll(e => e == null);
+        if (spawnedEnemies.Count >= maxSpawnedEnemies) return;
+
+        GameObject spawned = Instantiate(enemyWavePrefab, droneSpawnPoint.position, Quaternion.identity);
+        spawnedEnemies.Add(spawned);
+    }
+
+    private void ClearSpawnedEnemies()
+    {
+        for (int i = 0; i < spawnedEnemies.Count; i++)
+        {
+            if (spawnedEnemies[i] != null)
+                Destroy(spawnedEnemies[i]);
+        }
+        spawnedEnemies.Clear();
     }
 
     private int CountOverloadedPylons()

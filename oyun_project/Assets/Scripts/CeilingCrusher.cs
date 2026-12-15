@@ -111,7 +111,7 @@ public class CeilingCrusher : MonoBehaviour
         if (!other.CompareTag("Player") && other.GetComponent<PlayerMovement>() == null) return;
 
         hasKilled = true;
-        SaveSystem.LoadScene(SceneManager.GetActiveScene().name);
+        SaveSystem.KillPlayerAndReloadScene();
     }
 
     private void OnDrawGizmosSelected()

@@ -143,19 +143,6 @@ public class ElectricFloor : MonoBehaviour
         if (hasKilled) return;
         hasKilled = true;
 
-        Scene activeScene = SceneManager.GetActiveScene();
-        if (activeScene.buildIndex >= 0)
-        {
-            SceneManager.LoadScene(activeScene.buildIndex);
-        }
-#if UNITY_EDITOR
-        else
-        {
-            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                activeScene.path,
-                new LoadSceneParameters(LoadSceneMode.Single)
-            );
-        }
-#endif
+        SaveSystem.KillPlayerAndReloadScene();
     }
 }

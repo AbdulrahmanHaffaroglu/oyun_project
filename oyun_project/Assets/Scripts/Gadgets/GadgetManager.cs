@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Attach to the Player (Dr. Watt). Holds up to 6 gadgets, switches with keys 1-6 or the scroll
@@ -17,6 +19,8 @@ public class GadgetManager : MonoBehaviour
     [Tooltip("Auto-register Gadget components found on child objects.")]
     [SerializeField] private bool autoCollectChildren = true;
     [SerializeField, Min(0)] private int startingSlot = 0;
+    [Tooltip("Force-grant Energy Shield on Awake in any scene (auto-enabled in Level4 & BossBattle).")]
+    [SerializeField] private bool startWithShield = false;
 
     [Header("Aiming")]
     [Tooltip("Pivot at the player's hand rotated to face the cursor (GunPivot).")]
@@ -62,6 +66,11 @@ public class GadgetManager : MonoBehaviour
                 if (!gadgets.Contains(g)) gadgets.Add(g);
         }
         gadgets.RemoveAll(g => g == null);
+
+        string activeScene = SceneManager.GetActiveScene().name;
+        if (startWithShield || activeScene == "Level4" || activeScene == "BossBattle")
+            EnsureShieldGadget(false);
+
         if (gadgets.Count > MaxSlots) gadgets.RemoveRange(MaxSlots, gadgets.Count - MaxSlots);
         foreach (Gadget g in gadgets) g.Bind(this);
     }
@@ -115,6 +124,36 @@ public class GadgetManager : MonoBehaviour
         if (gadget == null || gadgets.Contains(gadget) || gadgets.Count >= MaxSlots) return;
         gadgets.Add(gadget);
         gadget.Bind(this);
+        if (equip) Equip(gadgets.Count - 1);
+    }
+
+    /// <summary>Called via WeaponPickup.SendMessage("UnlockGadget", weaponName) when picking up Energy Shield.</summary>
+    public void UnlockGadget(string gadgetName)
+    {
+        if (string.IsNullOrEmpty(gadgetName)) return;
+        if (gadgetName.IndexOf("Shield", StringComparison.OrdinalIgnoreCase) >= 0)
+            EnsureShieldGadget(true);
+    }
+
+    private void EnsureShieldGadget(bool equip)
+    {
+        for (int i = 0; i < gadgets.Count; i++)
+        {
+            if (gadgets[i] is ShieldGadget)
+            {
+                if (equip) Equip(i);
+                return;
+            }
+        }
+        if (gadgets.Count >= MaxSlots) return;
+
+        Transform holder = transform.Find("Gadgets");
+        GameObject target = holder != null ? holder.gameObject : gameObject;
+        ShieldGadget shield = target.GetComponent<ShieldGadget>();
+        if (shield == null) shield = target.AddComponent<ShieldGadget>();
+
+        gadgets.Add(shield);
+        shield.Bind(this);
         if (equip) Equip(gadgets.Count - 1);
     }
 

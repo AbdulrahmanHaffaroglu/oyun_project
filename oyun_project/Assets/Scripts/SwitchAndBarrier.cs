@@ -5,6 +5,7 @@ public class SwitchAndBarrier : MonoBehaviour
 {
     [Header("Interaction")]
     [SerializeField] private bool requireKeyPress = true;
+    [SerializeField] private bool pulseGunOnly = false;
     [SerializeField] private bool toggleable = false;
     [SerializeField] private bool startActivated = false;
 
@@ -36,6 +37,13 @@ public class SwitchAndBarrier : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
         {
+            if (pulseGunOnly)
+            {
+                GameHUD hud = FindFirstObjectByType<GameHUD>();
+                if (hud != null)
+                    hud.ShowThought("High-voltage fusebox! Shoot it with the Pulse Gun [2] to disable the barrier.");
+                return;
+            }
             TriggerSwitch();
         }
     }
@@ -98,7 +106,7 @@ public class SwitchAndBarrier : MonoBehaviour
         if (!IsPlayer(other)) return;
 
         playerInRange = true;
-        if (!requireKeyPress)
+        if (!requireKeyPress && !pulseGunOnly)
             TriggerSwitch();
     }
 

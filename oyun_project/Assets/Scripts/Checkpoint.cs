@@ -9,11 +9,17 @@ public class Checkpoint : MonoBehaviour
     [SerializeField] private Sprite activeSprite;
     [SerializeField] private Vector2 respawnOffset = new Vector2(0f, 0.25f);
 
+    [Header("Energy Recharge")]
+    [SerializeField] private bool rechargeEnergy = true;
+    [SerializeField] private float rechargeCooldown = 2f;
+
     [Header("Feedback (Optional)")]
     [SerializeField] private AudioClip saveSound;
-    [SerializeField] private string hudMessage = "Checkpoint saved!";
+    [SerializeField] private string hudMessage = "Checkpoint saved & energy recharged!";
+    [SerializeField] private string rechargeMessage = "Energy recharged!";
 
     private bool isActivated;
+    private float nextRechargeTime;
     private static int lastAppliedFrame = -1;
 
     private void Awake()
@@ -46,13 +52,35 @@ public class Checkpoint : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (isActivated) return;
-        if (!other.CompareTag("Player") && other.GetComponent<PlayerMovement>() == null) return;
+        if (!IsPlayer(other)) return;
 
-        ActivateCheckpoint();
+        GameObject player = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
+
+        if (!isActivated)
+        {
+            ActivateCheckpoint(player);
+        }
+        else
+        {
+            TryRechargePlayer(player, true);
+        }
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (!isActivated || !rechargeEnergy || !IsPlayer(other)) return;
+
+        GameObject player = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
+        TryRechargePlayer(player, true);
     }
 
     public void ActivateCheckpoint()
+    {
+        PlayerMovement pm = FindFirstObjectByType<PlayerMovement>();
+        ActivateCheckpoint(pm != null ? pm.gameObject : null);
+    }
+
+    public void ActivateCheckpoint(GameObject player)
     {
         if (isActivated) return;
         isActivated = true;
@@ -62,12 +90,49 @@ public class Checkpoint : MonoBehaviour
         string sceneName = SceneManager.GetActiveScene().name;
         SaveSystem.SaveCheckpoint(sceneName, GetRespawnPosition());
 
+        if (player != null)
+            TryRechargePlayer(player, false);
+
         if (saveSound != null)
             AudioSource.PlayClipAtPoint(saveSound, transform.position, 0.85f);
 
         GameHUD hud = FindFirstObjectByType<GameHUD>();
         if (hud != null && !string.IsNullOrEmpty(hudMessage))
             hud.ShowThought(hudMessage);
+    }
+
+    private void TryRechargePlayer(GameObject player, bool showFeedback)
+    {
+        if (!rechargeEnergy || player == null || Time.time < nextRechargeTime)
+            return;
+
+        PlayerEnergy energy = player.GetComponentInParent<PlayerEnergy>();
+        if (energy != null)
+        {
+            if (energy.IsFull) return;
+            energy.RechargeFull();
+        }
+        else
+        {
+            player.SendMessage("RechargeFull", SendMessageOptions.DontRequireReceiver);
+        }
+
+        nextRechargeTime = Time.time + rechargeCooldown;
+
+        if (showFeedback)
+        {
+            if (saveSound != null)
+                AudioSource.PlayClipAtPoint(saveSound, transform.position, 0.65f);
+
+            GameHUD hud = FindFirstObjectByType<GameHUD>();
+            if (hud != null && !string.IsNullOrEmpty(rechargeMessage))
+                hud.ShowThought(rechargeMessage);
+        }
+    }
+
+    private static bool IsPlayer(Collider2D other)
+    {
+        return other.CompareTag("Player") || other.GetComponentInParent<PlayerMovement>() != null;
     }
 
     private Vector3 GetRespawnPosition()

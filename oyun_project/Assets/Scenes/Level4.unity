@@ -47735,6 +47735,7 @@ GameObject:
   - component: {fileID: 296100887}
   - component: {fileID: 296100886}
   - component: {fileID: 296100892}
+  - component: {fileID: 89009001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -47992,6 +47993,9 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 2d53e24754c77c64294841d0e9761d63, type: 3}
   handSprite: {fileID: 21300000, guid: 2d53e24754c77c64294841d0e9761d63, type: 3}
   cooldown: 6
+  energyCost: 2
+  shotsBeforeCooldown: 1
+  burstShotDelay: 0.25
   fireSound: {fileID: 8300000, guid: 85b0483398017ab4b8b93a48f444c955, type: 3}
   fireVolume: 0.8
   onFired:
@@ -48033,6 +48037,9 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 30e8d1e68e8036648a89c2a621be4e95, type: 3}
   handSprite: {fileID: 21300000, guid: 30e8d1e68e8036648a89c2a621be4e95, type: 3}
   cooldown: 4
+  energyCost: 2
+  shotsBeforeCooldown: 1
+  burstShotDelay: 0.25
   fireSound: {fileID: 8300000, guid: 9a74a9449a4636e42954d0a8ca72d252, type: 3}
   fireVolume: 0.8
   onFired:
@@ -48057,7 +48064,10 @@ MonoBehaviour:
   gadgetName: Standing Platform
   icon: {fileID: 21300000, guid: db36246215d6b0646b4fc1a3d0a581c7, type: 3}
   handSprite: {fileID: 21300000, guid: db36246215d6b0646b4fc1a3d0a581c7, type: 3}
-  cooldown: 0.5
+  cooldown: 2.5
+  energyCost: 1
+  shotsBeforeCooldown: 2
+  burstShotDelay: 0.25
   fireSound: {fileID: 0}
   fireVolume: 0.8
   onFired:
@@ -64415,6 +64425,20 @@ MonoBehaviour:
   flickerStrength: 0.18
   driftAmplitude: {x: 0.0, y: 0.0}
   driftSpeed: 0.45
+--- !u!114 &89009001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296100885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d1a4c28e5f94b13a8c204e6f1d94020, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerEnergy
+  maxEnergy: 10
+  startingEnergy: 10
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

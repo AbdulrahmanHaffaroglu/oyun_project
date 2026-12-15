@@ -31,7 +31,7 @@ public abstract class Gadget : MonoBehaviour
     private int shotsUsedInBurst;
 
     public string GadgetName => gadgetName;
-    public Sprite Icon => icon;
+    public virtual Sprite Icon => icon;
     public virtual Sprite CurrentHandSprite => handSprite;
     public bool IsReady => Time.time >= nextFireTime;
     public int EnergyCost => energyCost;
@@ -44,6 +44,16 @@ public abstract class Gadget : MonoBehaviour
     protected Vector2 AimPoint => Manager != null ? Manager.AimWorldPoint : (Vector2)transform.position + Vector2.right;
 
     public void Bind(GadgetManager manager) => Manager = manager;
+
+    protected void ApplyDefaultsIfUnset(string defaultName, float defaultCooldown, int defaultEnergyCost)
+    {
+        if (gadgetName == "Gadget")
+        {
+            gadgetName = defaultName;
+            cooldown = defaultCooldown;
+            energyCost = defaultEnergyCost;
+        }
+    }
 
     /// <summary>Left Click. Default: check energy, fire if off cooldown, then apply burst or full cooldown.</summary>
     public virtual void Primary()

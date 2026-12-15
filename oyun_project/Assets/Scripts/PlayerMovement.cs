@@ -19,12 +19,32 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform groundCheck;
     [SerializeField] private Animator animator;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip jumpSound;
+    [SerializeField, Range(0f, 1f)] private float jumpVolume = 0.7f;
+
+    private AudioSource sfxSource;
+
     private void Awake()
     {
         if (rb == null) rb = GetComponent<Rigidbody2D>();
         if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
         if (animator == null) animator = GetComponent<Animator>();
         if (groundCheck == null) groundCheck = transform.Find("Ground Check");
+
+        sfxSource = GetComponent<AudioSource>();
+        if (sfxSource == null) sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
+        sfxSource.spatialBlend = 0f;
+
+        if (jumpSound == null)
+        {
+            jumpSound = Resources.Load<AudioClip>("Audio/jump");
+#if UNITY_EDITOR
+            if (jumpSound == null)
+                jumpSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/XPrime_Assets/Audio/SFX/jump.wav");
+#endif
+        }
     }
 
     void Update()
@@ -68,6 +88,7 @@ public class PlayerMovement : MonoBehaviour
         if (jumpBufferTimer > 0f && coyoteTimer > 0f && jumpCooldownTimer <= 0f)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpingPower);
+            if (jumpSound != null && sfxSource != null) sfxSource.PlayOneShot(jumpSound, jumpVolume);
             jumpCooldownTimer = 0.15f;
             coyoteTimer = 0f;
             jumpBufferTimer = 0f;

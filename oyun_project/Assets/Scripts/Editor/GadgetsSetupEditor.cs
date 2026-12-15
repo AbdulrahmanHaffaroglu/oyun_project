@@ -21,6 +21,7 @@ public static class GadgetsSetupEditor
     private const string StandingPlatformPrefabPath = PrefabFolder + "/StandingPlatformProjectile.prefab";
     private const string PulseProjectilePrefabPath = PrefabFolder + "/PulseProjectile.prefab";
     private const string DecoyDevicePrefabPath = PrefabFolder + "/DecoyDevice.prefab";
+    private const string PlayerShieldPrefabPath = PrefabFolder + "/PlayerShield.prefab";
     private const string TestEnemyPrefabPath = PrefabFolder + "/TestEnemy_Robot.prefab";
 
     private const string GunPlatformPath = WeaponsFolder + "/gun_platform.png";
@@ -38,6 +39,7 @@ public static class GadgetsSetupEditor
     private const string DecoyThrownPath = WeaponsFolder + "/decoy_thrown.png";
     private const string DecoyActivePath = WeaponsFolder + "/decoy_active.png";
     private const string DecoySoundwavePath = WeaponsFolder + "/decoy_soundwave.png";
+    private const string IconShieldPath = WeaponsFolder + "/icon_shield.png";
 
     private const string EnemyPrefabFolder = "Assets/Prefabs/Enemies";
     private const string DestroyedRobotPrefabPath = EnemyPrefabFolder + "/DestroyedRobot.prefab";
@@ -73,8 +75,9 @@ public static class GadgetsSetupEditor
         ConfigureSingleSprite(GunPulseRechargingPath, SpriteAlignment.Custom, handPivot);
         ConfigureSingleSprite(DecoyHandPath, SpriteAlignment.Custom, handPivot);
 
-        // Single-frame active platform
+        // Single-frame active platform & shield icon
         ConfigureSingleSprite(PlatformActivePath, SpriteAlignment.Center, new Vector2(0.5f, 0.5f));
+        ConfigureSingleSprite(IconShieldPath, SpriteAlignment.Center, new Vector2(0.5f, 0.5f));
 
         // Multi-frame strips (slice by cell size)
         ConfigureSlicedStrip(PlatformBulletPath, 16, 8, 2);
@@ -95,9 +98,9 @@ public static class GadgetsSetupEditor
     public static void SetupPrefabsAndActiveScene()
     {
         ImportAndSliceWeaponSprites();
-        EnsurePrefabs(out StandingPlatformProjectile platformPrefab, out PulseProjectile pulsePrefab, out DecoyDevice decoyPrefab);
+        EnsurePrefabs(out StandingPlatformProjectile platformPrefab, out PulseProjectile pulsePrefab, out DecoyDevice decoyPrefab, out PlayerShield shieldPrefab);
 
-        if (WireActiveScenePlayer(platformPrefab, pulsePrefab, decoyPrefab))
+        if (WireActiveScenePlayer(platformPrefab, pulsePrefab, decoyPrefab, shieldPrefab))
         {
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Debug.Log("[X-Prime] Weapon sprites sliced, gadget prefabs created, and active scene Player wired.");
@@ -111,7 +114,7 @@ public static class GadgetsSetupEditor
             return;
 
         ImportAndSliceWeaponSprites();
-        EnsurePrefabs(out StandingPlatformProjectile platformPrefab, out PulseProjectile pulsePrefab, out DecoyDevice decoyPrefab);
+        EnsurePrefabs(out StandingPlatformProjectile platformPrefab, out PulseProjectile pulsePrefab, out DecoyDevice decoyPrefab, out PlayerShield shieldPrefab);
 
         string originalScene = SceneManager.GetActiveScene().path;
         int wiredCount = 0;
@@ -120,7 +123,7 @@ public static class GadgetsSetupEditor
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(LevelScenes[i]) == null) continue;
             Scene scene = EditorSceneManager.OpenScene(LevelScenes[i], OpenSceneMode.Single);
-            if (WireActiveScenePlayer(platformPrefab, pulsePrefab, decoyPrefab))
+            if (WireActiveScenePlayer(platformPrefab, pulsePrefab, decoyPrefab, shieldPrefab))
             {
                 EditorSceneManager.SaveScene(scene);
                 wiredCount++;
@@ -130,7 +133,7 @@ public static class GadgetsSetupEditor
         if (!string.IsNullOrEmpty(originalScene))
             EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
 
-        Debug.Log($"[X-Prime] Wired GadgetManager + GunPivot + 3 gadgets across {wiredCount} level scene(s).");
+        Debug.Log($"[X-Prime] Wired GadgetManager + GunPivot + 4 gadgets across {wiredCount} level scene(s).");
     }
 
     [MenuItem("Tools/X-Prime/Create Enemy Prefabs (DestroyedRobot + PatrolRobot)")]
@@ -329,7 +332,8 @@ public static class GadgetsSetupEditor
     private static void EnsurePrefabs(
         out StandingPlatformProjectile platformPrefab,
         out PulseProjectile pulsePrefab,
-        out DecoyDevice decoyPrefab)
+        out DecoyDevice decoyPrefab,
+        out PlayerShield shieldPrefab)
     {
         EnsureFolder("Assets/Prefabs");
         EnsureFolder(PrefabFolder);
@@ -337,6 +341,7 @@ public static class GadgetsSetupEditor
         platformPrefab = CreateStandingPlatformPrefab();
         pulsePrefab = CreatePulseProjectilePrefab();
         decoyPrefab = CreateDecoyDevicePrefab();
+        shieldPrefab = CreatePlayerShieldPrefab();
         CreateTestEnemyPrefab();
 
         AssetDatabase.SaveAssets();
@@ -472,6 +477,32 @@ public static class GadgetsSetupEditor
         }
     }
 
+    private static PlayerShield CreatePlayerShieldPrefab()
+    {
+        GameObject root = new GameObject("PlayerShield");
+        try
+        {
+            CircleCollider2D circle = root.AddComponent<CircleCollider2D>();
+            circle.radius = 1.35f;
+            circle.isTrigger = true;
+
+            PlayerShield shield = root.AddComponent<PlayerShield>();
+            SerializedObject so = new SerializedObject(shield);
+            so.FindProperty("maxHits").intValue = 3;
+            so.FindProperty("duration").floatValue = 0f;
+            Sprite shieldSpr = LoadFirstSprite(IconShieldPath);
+            if (shieldSpr != null) so.FindProperty("shieldIconSprite").objectReferenceValue = shieldSpr;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PlayerShieldPrefabPath);
+            return saved.GetComponent<PlayerShield>();
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     private static void CreateTestEnemyPrefab()
     {
         GameObject root = new GameObject("TestEnemy_Robot");
@@ -521,7 +552,8 @@ public static class GadgetsSetupEditor
     private static bool WireActiveScenePlayer(
         StandingPlatformProjectile platformPrefab,
         PulseProjectile pulsePrefab,
-        DecoyDevice decoyPrefab)
+        DecoyDevice decoyPrefab,
+        PlayerShield shieldPrefab)
     {
         PlayerMovement player = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
         if (player == null)
@@ -584,16 +616,17 @@ public static class GadgetsSetupEditor
         Sprite gunPulseSprite = LoadFirstSprite(GunPulsePath);
         Sprite gunPulseRechargingSprite = LoadFirstSprite(GunPulseRechargingPath);
         Sprite decoyHandSprite = LoadFirstSprite(DecoyHandPath);
+        Sprite shieldIconSprite = LoadFirstSprite(IconShieldPath);
 
         StandingPlatformGadget platformGadget = holder.GetComponent<StandingPlatformGadget>();
         if (platformGadget == null) platformGadget = Undo.AddComponent<StandingPlatformGadget>(holder.gameObject);
-        ConfigureGadget(platformGadget, "Standing Platform", gunPlatformSprite, gunPlatformSprite, 0.5f, null);
+        ConfigureGadget(platformGadget, "Standing Platform", gunPlatformSprite, gunPlatformSprite, 0.5f, 1, null);
         SetIntField(platformGadget, "maxActivePlatforms", 2);
         SetObjectField(platformGadget, "projectilePrefab", platformPrefab);
 
         PulseGunGadget pulseGadget = holder.GetComponent<PulseGunGadget>();
         if (pulseGadget == null) pulseGadget = Undo.AddComponent<PulseGunGadget>(holder.gameObject);
-        ConfigureGadget(pulseGadget, "Pulse Gun", gunPulseSprite, gunPulseSprite, 4f,
+        ConfigureGadget(pulseGadget, "Pulse Gun", gunPulseSprite, gunPulseSprite, 4f, 2,
             AssetDatabase.LoadAssetAtPath<AudioClip>(PulseAudioPath));
         SetObjectField(pulseGadget, "rechargingHandSprite", gunPulseRechargingSprite);
         SetFloatField(pulseGadget, "stunDuration", 3f);
@@ -601,10 +634,15 @@ public static class GadgetsSetupEditor
 
         DecoyGadget decoyGadget = holder.GetComponent<DecoyGadget>();
         if (decoyGadget == null) decoyGadget = Undo.AddComponent<DecoyGadget>(holder.gameObject);
-        ConfigureGadget(decoyGadget, "Decoy", decoyHandSprite, decoyHandSprite, 6f,
+        ConfigureGadget(decoyGadget, "Decoy", decoyHandSprite, decoyHandSprite, 6f, 2,
             AssetDatabase.LoadAssetAtPath<AudioClip>(DecoyAudioPath));
         SetIntField(decoyGadget, "maxActiveDecoys", 1);
         SetObjectField(decoyGadget, "decoyPrefab", decoyPrefab);
+
+        ShieldGadget shieldGadget = holder.GetComponent<ShieldGadget>();
+        if (shieldGadget == null) shieldGadget = Undo.AddComponent<ShieldGadget>(holder.gameObject);
+        ConfigureGadget(shieldGadget, "Energy Shield", shieldIconSprite, null, 1f, 3, null);
+        SetObjectField(shieldGadget, "shieldPrefab", shieldPrefab);
 
         if (gunPlatformSprite != null)
             gunRenderer.sprite = gunPlatformSprite;
@@ -612,7 +650,7 @@ public static class GadgetsSetupEditor
         SerializedObject managerSO = new SerializedObject(manager);
         SerializedProperty listProp = managerSO.FindProperty("gadgets");
         listProp.ClearArray();
-        Gadget[] ordered = { platformGadget, pulseGadget, decoyGadget };
+        Gadget[] ordered = { platformGadget, pulseGadget, decoyGadget, shieldGadget };
         for (int i = 0; i < ordered.Length; i++)
         {
             listProp.InsertArrayElementAtIndex(i);
@@ -638,13 +676,15 @@ public static class GadgetsSetupEditor
         Sprite icon,
         Sprite handSprite,
         float cooldown,
+        int energyCost,
         AudioClip fireClip)
     {
         SerializedObject so = new SerializedObject(gadget);
         so.FindProperty("gadgetName").stringValue = displayName;
-        if (icon != null) so.FindProperty("icon").objectReferenceValue = icon;
-        if (handSprite != null) so.FindProperty("handSprite").objectReferenceValue = handSprite;
+        so.FindProperty("icon").objectReferenceValue = icon;
+        so.FindProperty("handSprite").objectReferenceValue = handSprite;
         so.FindProperty("cooldown").floatValue = cooldown;
+        so.FindProperty("energyCost").intValue = energyCost;
         if (fireClip != null) so.FindProperty("fireSound").objectReferenceValue = fireClip;
         so.ApplyModifiedProperties();
         EditorUtility.SetDirty(gadget);

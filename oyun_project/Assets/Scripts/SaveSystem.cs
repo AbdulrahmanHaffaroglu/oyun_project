@@ -9,6 +9,9 @@ public static class SaveSystem
     private const string CheckpointXKey = "XPrime_CheckpointX";
     private const string CheckpointYKey = "XPrime_CheckpointY";
 
+    private static AudioClip cachedLoseClip;
+    private static float lastLoseSoundTime = -10f;
+
     public static void SaveProgress(string sceneName, string doorId = "")
     {
         if (string.IsNullOrEmpty(sceneName)) return;
@@ -76,6 +79,38 @@ public static class SaveSystem
         PlayerPrefs.DeleteKey(SceneKey);
         PlayerPrefs.DeleteKey(DoorKey);
         ClearCheckpoint();
+    }
+
+    public static void PlayLoseSound(float volume = 0.85f)
+    {
+        if (Time.unscaledTime - lastLoseSoundTime < 0.2f) return;
+
+        if (cachedLoseClip == null)
+        {
+            cachedLoseClip = Resources.Load<AudioClip>("Audio/lose");
+#if UNITY_EDITOR
+            if (cachedLoseClip == null)
+                cachedLoseClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/XPrime_Assets/Audio/SFX/lose.wav");
+#endif
+        }
+
+        if (cachedLoseClip == null) return;
+
+        GameObject go = new GameObject("LoseSoundPlayer");
+        Object.DontDestroyOnLoad(go);
+        AudioSource src = go.AddComponent<AudioSource>();
+        src.spatialBlend = 0f;
+        src.playOnAwake = false;
+        src.PlayOneShot(cachedLoseClip, volume);
+        Object.Destroy(go, cachedLoseClip.length + 0.1f);
+
+        lastLoseSoundTime = Time.unscaledTime;
+    }
+
+    public static void KillPlayerAndReloadScene(float volume = 0.85f)
+    {
+        PlayLoseSound(volume);
+        LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public static void LoadScene(string sceneName)

@@ -108,10 +108,20 @@ public class EnemyProjectile : MonoBehaviour
         if (hit || other == null) return;
         if (owner != null && (other.transform == owner || other.transform.IsChildOf(owner))) return;
 
+        PlayerShield shield = other.GetComponentInParent<PlayerShield>();
+        if (shield != null)
+        {
+            hit = true;
+            shield.AbsorbHit(transform.position, false);
+            Destroy(gameObject);
+            return;
+        }
+
         if (other.CompareTag("Player") || other.GetComponent<PlayerMovement>() != null)
         {
             hit = true;
-            SaveSystem.LoadScene(SceneManager.GetActiveScene().name);
+            if (!PlayerShield.TryAbsorbHit(other, transform.position))
+                SaveSystem.KillPlayerAndReloadScene();
             Destroy(gameObject);
             return;
         }

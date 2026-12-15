@@ -74170,7 +74170,7 @@ SpriteRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7772258820400215891, guid: fe19c00d32d8b4642b4ad5024df577bc, type: 3}
+  m_Sprite: {fileID: -8020145047929140699, guid: 3904f75b17aa9b54a9f6a52d4a2568fa, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

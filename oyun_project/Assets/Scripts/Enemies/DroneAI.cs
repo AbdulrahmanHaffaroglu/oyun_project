@@ -361,9 +361,10 @@ public class DroneAI : MonoBehaviour
         if (!killPlayerOnContact || hasKilled || IsStunned()) return;
         if (other == null) return;
         if (!other.CompareTag("Player") && other.GetComponent<PlayerMovement>() == null) return;
+        if (PlayerShield.TryAbsorbHit(other, transform.position)) return;
 
         hasKilled = true;
-        SaveSystem.LoadScene(SceneManager.GetActiveScene().name);
+        SaveSystem.KillPlayerAndReloadScene();
     }
 
     private void OnDrawGizmosSelected()

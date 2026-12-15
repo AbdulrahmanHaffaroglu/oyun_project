@@ -67,7 +67,7 @@ public class PauseAndRestartUI : MonoBehaviour
     private void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null) return;
+        if (keyboard == null || CutscenePlayer.IsPlaying) return;
 
         if (keyboard.escapeKey.wasPressedThisFrame)
         {

@@ -71,12 +71,20 @@ public class MasterOverrideTerminal : MonoBehaviour
             AudioSource.PlayClipAtPoint(shutdownSound, transform.position);
 
         SaveSystem.ClearSave();
+        Time.timeScale = 0f;
 
-        if (winScreenPanel != null)
+        Canvas canvas = winScreenPanel != null
+            ? winScreenPanel.GetComponentInParent<Canvas>()
+            : FindFirstObjectByType<Canvas>();
+
+        CutscenePlayer.PlayEnding(canvas, () =>
         {
-            winScreenPanel.SetActive(true);
-            Time.timeScale = 0f;
-        }
+            if (winScreenPanel != null)
+            {
+                winScreenPanel.SetActive(true);
+                Time.timeScale = 0f;
+            }
+        });
     }
 
     [ContextMenu("Test Unlock Terminal")]
